@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VitaLink &amp; Saúde Humana — Clínica</title>
+<style>
+:root{--azul:#0b3a63;--azul2:#0f4c81;--azul3:#1d6fb8;--verde:#0d7a5f;--verde2:#12a37e;--fundo:#f4f8fa;--texto:#16222b;--muted:#5a6b76;--borda:#d5e2ea;--vermelho:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--fundo);color:var(--texto)}
+button{height:29px;padding:0 11px;font-size:.78rem;font-weight:700;border-radius:8px;border:1.5px solid var(--azul2);background:linear-gradient(180deg,var(--azul3),var(--azul2));color:#fff;cursor:pointer;white-space:nowrap}
+button.claro{background:#fff;color:var(--azul2)}
+button.verde{background:linear-gradient(180deg,var(--verde2),var(--verde));border-color:var(--verde)}
+button.sair{background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
+button.excluir{background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
+input,select,textarea{font:inherit;font-size:.9rem;padding:7px 9px;border:1.5px solid var(--borda);border-radius:8px;background:#fff;width:100%}
+textarea{line-height:1.5;text-align:justify}
+label{font-size:.78rem;font-weight:700;color:var(--azul);display:block;margin:0 0 4px}
+.card{background:#fff;border:1.5px solid var(--borda);border-radius:12px;padding:16px;margin:14px auto;max-width:980px}
+.topo{background:#fff;border-bottom:1.5px solid var(--borda);padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.topo img{height:46px}
+.topo .quem{font-size:.85rem;color:var(--muted)}
+.topo .quem b{color:var(--azul);font-size:1rem}
+.topo .esp{flex:1}
+.menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:#eaf2f7;border-bottom:1.5px solid var(--borda);position:sticky;top:67px;z-index:4}
+.menu button{background:#fff;color:var(--azul2)}
+.menu button.ativo{background:linear-gradient(180deg,var(--azul3),var(--azul2));color:#fff}
+h1{color:var(--azul);font-size:1.35rem;margin:6px 0}
+h2{color:var(--azul);font-size:1.05rem;letter-spacing:.04em;margin:4px 0 10px}
+h3{color:var(--azul2);font-size:.95rem;margin:14px 0 8px}
+.muted{color:var(--muted);font-size:.85rem}
+.linha{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.linha>*{flex:1}
+.linha>.fixo{flex:0 0 auto}
+.login{max-width:430px;margin:6vh auto;background:#fff;border:1.5px solid var(--borda);border-radius:14px;padding:26px;text-align:center}
+.login img{max-width:280px;width:90%}
+.slogan{color:var(--verde);font-weight:700;margin:4px 0 18px}
+.login .campo{text-align:left;margin-bottom:12px}
+.campo-codigo{display:flex;gap:8px;align-items:center}
+.campo-codigo input{flex:1;min-width:0}
+button.olhinho{flex:0 0 auto;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+button.olhinho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.olhinho .risco{display:none}
+button.olhinho[aria-pressed="true"] .risco{display:block}
+.lembrar{display:flex;gap:8px;align-items:center;font-size:.85rem;margin:10px 0;text-align:left}
+.lembrar input{width:auto}
+#btnEntrar{width:100%;height:38px;font-size:.95rem;letter-spacing:.06em}
+.paciente{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--borda);border-radius:10px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
+.paciente button{flex:0 0 auto}
+.paciente:hover{border-color:var(--azul3)}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--azul2),var(--verde));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pasta{position:relative;border:1.5px solid #e3c86b;background:linear-gradient(180deg,#fff7d6,#ffedb0);border-radius:10px;padding:14px 12px 12px;min-height:170px;cursor:pointer;display:flex;flex-direction:column}
+.pasta .num{position:absolute;top:8px;left:8px;background:var(--azul2);color:#fff;border-radius:50%;width:22px;height:22px;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pasta .icone{font-size:1.7rem;text-align:center;margin-top:8px}
+.pasta .titulo{font-weight:700;text-align:center;margin:6px 0;min-height:2.4em}
+.pasta .meta{text-align:center;font-size:.8rem;color:var(--muted)}
+.pasta .cont{margin-top:auto;text-align:center;font-size:.8rem;font-weight:700;color:var(--azul2)}
+.pasta .menos{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;border-radius:50%;background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;width:88%;margin:0 auto 14px}
+.filtros label{text-align:center;text-transform:uppercase}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.duas{grid-template-columns:1fr}.filtros{width:100%}}
+.relato{border-left:4px solid var(--verde);padding:8px 12px;margin:12px 0;background:#fbfdfd}
+.abnt{line-height:1.5;text-align:justify;hyphens:auto}
+.previa{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.botoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tag{display:inline-block;background:#eaf2f7;color:var(--azul2);border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:700;margin:2px}
+.modal{position:fixed;inset:0;background:rgba(10,30,45,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.aberto{display:flex}
+.modal .caixa{background:#fff;border-radius:12px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.zoomarea{overflow:hidden;border:1.5px solid var(--borda);border-radius:10px;height:55vh;background:#eef4f8;touch-action:none;cursor:grab}
+.zoomarea img{transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.doc{border:1.5px solid var(--borda);border-radius:10px;padding:14px;background:#fff}
+.assinatura{margin-top:16px;border-top:1.5px solid var(--borda);padding-top:8px;font-size:.85rem;color:var(--muted)}
+.qr{width:190px;height:190px;margin:10px auto;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);border:8px solid #fff;outline:1.5px solid var(--borda)}
+.qr i{background:#fff}.qr i.p{background:#10222e}
+.aviso{background:#fff8e1;border:1.5px solid #e3c86b;border-radius:10px;padding:10px 12px;font-size:.85rem;margin:12px auto;max-width:980px}
+.oculto{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
+</style>
+<script src="config.js"></script><script src="api.js"></script></head>
+<body>
+
+<!-- ENTRADA -->
+<section id="telaLogin">
+  <div class="login">
+    <img src="logo-vitalink.png" alt="VitaLink &amp; Saúde Humana">
+    <div class="slogan">Sua saúde organizada. Seu cuidado contínuo.</div>
+    <h1>Acesso do Médico</h1>
+    <div class="campo"><label for="nomeCurto">Nome curto</label><input id="nomeCurto" placeholder="Ex.: Dr. Exemplo" autocomplete="username"></div>
+    <div class="campo"><label for="codigo">Código profissional</label><div class="campo-codigo"><input id="codigo" type="password" placeholder="Código da clínica" autocomplete="current-password"><button type="button" class="claro olhinho" id="btnMostrarCodigo" aria-label="Mostrar código profissional" aria-pressed="false" title="Mostrar código"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="4" y1="4" x2="20" y2="20"/></svg></button></div></div>
+    <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar de mim neste aparelho</label>
+    <button id="btnEntrar">ENTRAR</button>
+    <p class="muted">ou</p>
+    <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
+    <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica. Sem servidor configurado, abre em demonstração local com pacientes fictícios.</p>
+  </div>
+</section>
+
+<!-- ÁREA DO MÉDICO -->
+<section id="areaMedico" class="oculto">
+  <header class="topo">
+    <img src="logo-vitalink.png" alt="VitaLink">
+    <div class="quem"><b id="medicoNome">Médico</b><br><span id="clinicaNome">Clínica Exemplo (demonstração)</span></div>
+    <div class="esp"></div>
+    <span class="muted" id="inatividadeInfo"></span>
+    <button class="claro" id="btnRegistro">Registro de acessos</button>
+    <button class="claro" id="btnSolicitacoes">Solicitações entre médicos</button>
+    <button class="sair" id="btnSair">SAIR</button>
+  </header>
+
+  <!-- LISTA DE PACIENTES -->
+  <main id="telaPacientes">
+    <div class="card">
+      <h2>PACIENTES DA CLÍNICA</h2>
+      <div class="linha">
+        <div><label for="buscaPaciente">BUSCAR PACIENTE</label><input id="buscaPaciente" placeholder="Nome do paciente"></div>
+        <div class="fixo"><button class="verde" id="btnNovoPaciente">Cadastrar novo paciente</button></div>
+      </div>
+      <div id="listaPacientes"></div>
+      <p class="muted">Cada clínica isolada, com sua própria base. Paciente não acessa esta versão.</p>
+      <div class="botoes"><button class="claro" id="btnVerExcluidos">Ver pacientes excluídos</button></div>
+      <div id="listaExcluidos" class="oculto"></div>
+    </div>
+    <div class="card oculto" id="formNovoPaciente">
+      <h2>NOVO PACIENTE</h2>
+      <div class="linha">
+        <div><label>Nome completo</label><input id="npNome" placeholder="Nome do paciente"></div>
+        <div><label>Data de nascimento</label><input id="npNasc" type="date"></div>
+      </div>
+      <div class="botoes"><button class="verde" id="btnSalvarPaciente">Salvar paciente</button><button class="claro" id="btnCancelarPaciente">Cancelar</button></div>
+    </div>
+  </main>
+
+  <!-- DENTRO DO PACIENTE -->
+  <main id="telaPaciente" class="oculto">
+    <nav class="menu" id="menuPaciente">
+      <button data-alvo="secInicio" class="ativo">INÍCIO</button>
+      <button data-alvo="secFicha">FICHA</button>
+      <button data-alvo="secDiario">DIÁRIO</button>
+      <button data-alvo="secRelato">RELATO</button>
+      <button data-alvo="secExames">EXAMES</button>
+    </nav>
+    <div class="card">
+      <div class="linha">
+        <div><h1 id="pacNome"></h1><div class="muted" id="pacMeta"></div></div>
+        <div class="fixo"><button class="claro" id="btnVoltarPacientes">‹ Pacientes</button></div>
+        <div class="fixo"><button class="claro" id="btnQrPaciente">QR somente leitura</button></div>
+        <div class="fixo"><button type="button" class="excluir" id="btnExcluirPaciente">Excluir paciente</button></div>
+      </div>
+    </div>
+
+    <section class="card" id="secInicio">
+      <h2>INÍCIO</h2>
+      <h3>RESUMO DO QUADRO CLÍNICO</h3>
+      <p class="abnt" id="resumoCurto"></p>
+      <p class="abnt oculto" id="resumoCompleto"></p>
+      <div class="botoes">
+        <button class="claro" id="btnLerResumo">Ler resumo completo</button>
+        <button id="btnEditarResumo">✏️ Editar resumo</button>
+        <button class="claro" id="btnVersoesResumo">Versões anteriores</button>
+      </div>
+      <div id="formResumo" class="oculto">
+        <label>Resumo curto</label><textarea id="edResumoCurto" rows="3" spellcheck="true" lang="pt-BR"></textarea>
+        <label>Resumo completo</label><textarea id="edResumoCompleto" rows="7" spellcheck="true" lang="pt-BR"></textarea>
+        <div class="botoes"><button class="verde" id="btnSalvarResumo">Salvar</button><button class="claro" id="btnCancelarResumo">Cancelar</button></div>
+      </div>
+      <div id="versoesResumo" class="oculto"></div>
+      <p class="muted" id="contagemHistorico" style="margin-top:16px"></p>
+      <h3>CÍRCULO DE ESPECIALIDADES DO PACIENTE</h3>
+      <div id="circulo"></div>
+      <p class="muted" id="circuloRegra">Integração só entre os médicos deste paciente. Só o médico responsável adiciona ou remove médico do círculo, e fica registrado. Médico de fora do círculo não acessa.</p>
+      <div id="formCirculo">
+        <div class="linha">
+          <div><label>Especialidade</label><input id="circArea" placeholder="Ex.: Cardiologia"></div>
+          <div><label>Médico</label><input id="circMedico" placeholder="Ex.: Dra. Exemplo"></div>
+          <div class="fixo"><button class="verde" id="btnAdicionarCirculo">Adicionar ao círculo</button></div>
+        </div>
+      </div>
+      <div class="botoes"><button class="verde" id="btnNovaSolicitacao">Solicitar documento a médico do círculo</button></div>
+    </section>
+
+    <section class="card" id="secFicha">
+      <h2>FICHA</h2>
+      <div id="fichaLeitura"></div>
+      <div class="botoes"><button id="btnEditarFicha">EDITAR FICHA</button></div>
+      <form id="formFicha" class="oculto">
+        <div class="linha"><div><label>Nome</label><input id="fNome"></div><div><label>Telefone</label><input id="fTel"></div></div>
+        <div class="linha" style="margin-top:10px">
+          <div style="flex:3"><label>Rua</label><input id="fRua"></div>
+          <div style="flex:1"><label>Número da casa</label><input id="fNumero" placeholder="S/N"></div>
+        </div>
+        <div class="linha" style="margin-top:10px">
+          <div><label>Tipo sanguíneo</label><input id="fSangue"></div>
+          <div><label>Alergias</label><input id="fAlergias"></div>
+          <div><label>Medicamentos atuais</label><input id="fMeds"></div>
+        </div>
+        <div class="botoes"><button type="submit" class="verde">Salvar</button><button type="button" class="claro" id="btnCancelarFicha">Cancelar</button></div>
+      </form>
+    </section>
+
+    <section class="card" id="secDiario">
+      <h2>DIÁRIO</h2>
+      <div class="duas">
+        <div>
+          <h3>Anotações de sintomas</h3>
+          <label>Patologia</label>
+          <select id="dPatologia"><option>Coluna</option><option>Coração</option><option>Outras</option></select>
+          <label style="margin-top:8px">Título</label><input id="dTitulo">
+          <label style="margin-top:8px">Data</label><input id="dData" type="date">
+          <label style="margin-top:8px">Sintomas / anotação</label>
+          <textarea id="dTexto" rows="5" spellcheck="true" lang="pt-BR"></textarea>
+          <div class="botoes"><button class="verde" id="btnSalvarDiario">Salvar anotação</button></div>
+          <div id="listaDiario"></div>
+        </div>
+        <div>
+          <h3>Anexar documento</h3>
+          <p class="muted">O documento entra em EXAMES, em pasta por tipo, data e médico solicitante. Laudo original inteiro, sem recorte.</p>
+          <div class="linha">
+            <div><label>Imagem ou arquivo</label><button type="button" id="btnAnexar" style="width:170px">📎 Anexar</button><input type="file" id="arquivoAnexo" class="oculto"></div>
+            <div><label>Data do arquivo</label><input type="date" id="dataAnexo" style="width:170px;height:29px"></div>
+          </div>
+          <p class="muted" id="anexoInfo">Nenhum arquivo escolhido. No protótipo, só o nome é guardado.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="secRelato">
+      <h2>RELATO</h2>
+      <div id="listaRelatos"></div>
+    </section>
+
+    <section class="card" id="secExames">
+      <h2>EXAMES</h2>
+      <div class="filtros">
+        <div><label>TIPO DE EXAME</label><select id="filtroTipo"><option value="">Todos</option></select></div>
+        <div><label>MÉDICO SOLICITANTE</label><select id="filtroMedico"><option value="">Todos</option></select></div>
+        <div><label>BUSCAR</label><input id="filtroBusca" placeholder="Buscar exame"></div>
+        <div><label>ORDEM POR DATA</label><select id="filtroOrdem"><option value="desc">Mais recente primeiro</option><option value="asc">Mais antiga primeiro</option></select></div>
+      </div>
+      <div class="pastas" id="pastas"></div>
+      <div id="pastaAberta" class="oculto"></div>
+    </section>
+  </main>
+
+  <!-- REGISTRO DE ACESSOS E AÇÕES -->
+  <main id="telaRegistro" class="oculto">
+    <div class="card">
+      <div class="linha"><div><h2>REGISTRO DE ACESSOS E AÇÕES</h2></div><div class="fixo"><button class="claro" id="btnVoltarRegistro">‹ Voltar</button></div></div>
+      <p class="muted">Quem fez, o que fez, em qual paciente, data e hora. Na versão real, registro guardado no servidor, sem edição pela tela.</p>
+      <div id="listaRegistro"></div>
+    </div>
+  </main>
+
+  <!-- SOLICITAÇÕES -->
+  <main id="telaSolicitacoes" class="oculto">
+    <div class="card">
+      <div class="linha"><div><h2>SOLICITAÇÕES DE DOCUMENTO ENTRE MÉDICOS</h2></div><div class="fixo"><button class="claro" id="btnVoltarSolicitacoes">‹ Voltar</button></div></div>
+      <p class="muted">Libera somente o documento solicitado, nunca o histórico inteiro. Paciente não vê a troca, não aprova e não carrega documento.</p>
+      <div id="listaSolicitacoes"></div>
+      <h3>REGISTRO</h3>
+      <div id="registroSolicitacoes"></div>
+    </div>
+  </main>
+</section>
+
+<!-- MODAIS -->
+<div class="modal" id="modalExcluirPaciente"><div class="caixa" style="max-width:520px">
+  <h3>Excluir paciente</h3>
+  <p class="muted" id="excluirPacienteNome"></p>
+  <p class="muted">O paciente some da lista da clínica. Na versão real, o original continua guardado no servidor, nada é apagado de verdade, e dá para restaurar.</p>
+  <label>Motivo da exclusão</label>
+  <select id="motivoExclusao">
+    <option value="Faleceu">Faleceu</option>
+    <option value="Desistiu do tratamento">Desistiu do tratamento</option>
+    <option value="Terminou">Terminou</option>
+    <option value="Transferido para outro médico mais especializado">Transferido para outro médico mais especializado</option>
+  </select>
+  <div style="margin-top:10px"><label>Para confirmar, digite excluir</label><input id="confirmarExcluir" placeholder="excluir" autocomplete="off" autocapitalize="none"></div>
+  <p class="muted oculto" id="erroExcluirPaciente" style="color:var(--vermelho);font-weight:700">Para confirmar, digite a palavra excluir no campo acima.</p>
+  <div class="botoes"><button type="button" class="excluir" id="btnConfirmarExcluirPaciente">Excluir paciente</button><button type="button" class="claro" data-fechar="modalExcluirPaciente">Cancelar</button></div>
+</div></div>
+<div class="modal" id="modalZoom"><div class="caixa">
+  <div class="linha"><div><h3 id="zoomTitulo"></h3></div><div class="fixo"><button class="claro" data-fechar="modalZoom">Fechar</button></div></div>
+  <div class="botoes">
+    <button class="claro" id="zoomMenos">−</button><span class="tag" id="zoomNivel">100%</span><button class="claro" id="zoomMais">+</button>
+    <span class="muted">Ampliação de 100% a 1000%. Arraste com mouse ou dedo.</span>
+  </div>
+  <div class="zoomarea" id="zoomArea"><img id="zoomImg" alt="Exame ou laudo ampliado"></div>
+</div></div>
+
+<div class="modal" id="modalSolicitar"><div class="caixa">
+  <h3>Solicitar documento</h3>
+  <label>Médico do círculo</label><select id="solMedico"></select>
+  <label style="margin-top:8px">Documento solicitado</label>
+  <input id="solDocumento" placeholder="Ex.: Carta de autorização cardiológica pré-operatória">
+  <label style="margin-top:8px">Motivo</label>
+  <textarea id="solMotivo" rows="3" placeholder="Ex.: Cirurgia programada, preciso da avaliação antes."></textarea>
+  <div class="botoes"><button class="verde" id="btnEnviarSolicitacao">Enviar solicitação</button><button class="claro" data-fechar="modalSolicitar">Cancelar</button></div>
+</div></div>
+
+<div class="modal" id="modalDocumento"><div class="caixa">
+  <div class="linha"><div><h3>Documento recebido — somente leitura</h3></div><div class="fixo"><button class="claro" data-fechar="modalDocumento">Fechar</button></div></div>
+  <div class="doc" id="documentoConteudo"></div>
+</div></div>
+
+<div class="modal" id="modalQr"><div class="caixa" style="text-align:center">
+  <h3 id="qrTitulo">QR Code — somente leitura</h3>
+  <div class="qr" id="qrGrade"></div>
+  <p class="muted" id="qrTexto">Quem lê pelo QR não edita, não exclui e não vira usuário do sistema do outro. Serve para entender o histórico ou documento em urgência ou solicitação.</p>
+  <div id="qrControles">
+    <label>Validade do QR</label>
+    <select id="qrValidade"><option value="15">15 minutos</option><option value="60" selected>1 hora</option><option value="1440">24 horas</option></select>
+    <p class="muted" id="qrStatus"></p>
+    <div class="botoes" style="justify-content:center"><button class="verde" id="btnGerarQr">Gerar QR</button><button class="excluir" id="btnRevogarQr">Revogar QR</button></div>
+  </div>
+  <button class="claro" data-fechar="modalQr">Fechar</button>
+</div></div>
+
+<div class="modal" id="modalBloqueio"><div class="caixa" style="max-width:430px;text-align:center">
+  <h3>Tela bloqueada por inatividade</h3>
+  <p class="muted">Demonstração: bloqueia após 60 segundos sem uso. Na versão real, o tempo é definido pela clínica. Informe o código profissional para desbloquear.</p>
+  <label style="text-align:left">Código profissional</label>
+  <input id="codigoDesbloqueio" type="password" placeholder="Código da clínica" autocomplete="current-password">
+  <div class="botoes" style="justify-content:center"><button class="verde" id="btnDesbloquear">Desbloquear</button></div>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const hoje=()=>new Date().toISOString().slice(0,10);
+const fmtData=d=>d?d.split("-").reverse().join("/"):"sem data";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function exameImg(titulo,linhas){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1150"><rect width="900" height="1150" fill="white"/><rect width="900" height="110" fill="#0f4c81"/><text x="450" y="52" font-family="Arial" font-size="34" font-weight="bold" fill="white" text-anchor="middle">VitaLink</text><text x="450" y="88" font-family="Arial" font-size="20" fill="#cfe6f5" text-anchor="middle">Documento de demonstração — paciente fictício</text><text x="70" y="190" font-family="Arial" font-size="30" font-weight="bold" fill="#0b3a63">${esc(titulo)}</text>${linhas.map((l,i)=>`<text x="70" y="${260+i*44}" font-family="Arial" font-size="23" fill="#16222b">${esc(l)}</text>`).join("")}<rect x="70" y="760" width="760" height="280" fill="#eef4f8" stroke="#0d7a5f" stroke-width="3"/><polyline points="90,900 200,900 240,820 290,970 340,900 500,900 540,830 590,960 640,900 810,900" fill="none" stroke="#0d7a5f" stroke-width="5"/></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+
+let db;
+try{db=JSON.parse(localStorage.getItem("vitalink-clinica-demo")||"null")}catch(e){db=null}
+if(!db||!db.pacientes){
+db={medico:"",clinica:"Clínica Exemplo (demonstração)",pacientes:[
+ {id:1,nome:"Maria Exemplo da Silva (fictícia)",nasc:"1980-04-12",tel:"(19) 90000-0001",rua:"Rua das Flores",numero:"123",sangue:"O+",alergias:"Nenhuma conhecida",meds:"Losartana 50 mg",
+  resumoCurto:"Paciente fictícia de demonstração, hipertensão controlada e dor lombar crônica em acompanhamento.",
+  resumoCompleto:"Paciente fictícia criada só para demonstrar o VitaLink para clínica. Hipertensão arterial em tratamento, dor lombar crônica sem sinais de alerta na última avaliação, exames de coração e coluna organizados por data e médico solicitante. Nenhum dado real.",
+  responsavel:"Dr. Exemplo",resumoVersoes:[],circulo:[{area:"Cardiologia",medico:"Dra. Exemplo Coração"},{area:"Neurocirurgia",medico:"Dr. Exemplo Coluna"},{area:"Clínico geral",medico:"Dr. Exemplo Clínico"}],
+  diario:[{id:1,patologia:"Coluna",titulo:"Dor lombar",data:"2026-12-20",texto:"Relata dor lombar ao ficar em pé por muito tempo, melhorando ao deitar. Registro fictício de demonstração."}],
+  relatos:[{id:1,data:"2026-11-10",titulo:"Primeira consulta",texto:"Paciente fictícia procurou a clínica por dor lombar antiga. Relatou dificuldade para ficar em pé por longos períodos e melhora com repouso. Foram solicitados exames de imagem e avaliação cardiológica antes de qualquer procedimento. Este relato longo de demonstração mostra o recolhimento com prévia de três linhas, a edição pelo médico e a exclusão com confirmação, mantendo o original guardado no servidor na versão real. Nenhuma informação corresponde a pessoa real."}],
+  exames:[
+   {id:1,titulo:"Eletrocardiograma",tipo:"Eletrocardiograma",data:"2026-12-01",medico:"Dra. Exemplo Coração",itens:[{nome:"Traçado do eletrocardiograma",img:exameImg("Eletrocardiograma",["Paciente fictícia","Ritmo sinusal — demonstração"])},{nome:"Laudo (PDF original)",img:exameImg("Laudo do eletrocardiograma",["Dentro da normalidade — demonstração","Assinado eletronicamente"])}]},
+   {id:2,titulo:"Ressonância da coluna lombar",tipo:"Ressonância",data:"2026-10-15",medico:"Dr. Exemplo Coluna",itens:[{nome:"Imagem da ressonância",img:exameImg("Ressonância lombar",["Imagem de demonstração"])},{nome:"Laudo (PDF original)",img:exameImg("Laudo da ressonância",["Laudo inteiro, sem recorte — demonstração"])}]},
+   {id:3,titulo:"Pasta vazia de exemplo",tipo:"Outro",data:"2026-09-01",medico:"Dr. Exemplo Clínico",itens:[]}
+  ]},
+ {id:2,nome:"João Exemplo Santos (fictício)",nasc:"1965-08-03",tel:"(19) 90000-0002",rua:"Avenida Central",numero:"S/N",sangue:"A+",alergias:"Dipirona",meds:"Metformina 500 mg",
+  resumoCurto:"Paciente fictício de demonstração, diabetes tipo 2 e acompanhamento cardiológico.",
+  resumoCompleto:"Paciente fictício de demonstração. Diabetes tipo 2 em tratamento, acompanhamento com endocrinologia e cardiologia pelo círculo de especialidades. Nenhum dado real.",
+  responsavel:"Dr. Exemplo",resumoVersoes:[],circulo:[{area:"Endocrinologia",medico:"Dra. Exemplo Hormônio"},{area:"Cardiologia",medico:"Dra. Exemplo Coração"},{area:"Geriatria",medico:"Dr. Exemplo Idoso"}],
+  diario:[],relatos:[{id:1,data:"2026-09-05",titulo:"Acompanhamento",texto:"Consulta fictícia de acompanhamento, sem intercorrências."}],
+  exames:[{id:1,titulo:"Exame de sangue",tipo:"Sangue",data:"2026-12-10",medico:"Dra. Exemplo Hormônio",itens:[{nome:"Resultado do exame de sangue",img:exameImg("Exame de sangue",["Resultado de demonstração"])}]}]},
+ {id:3,nome:"Ana Exemplo Criança (fictícia)",nasc:"2018-02-20",tel:"(19) 90000-0003",rua:"Rua do Parque",numero:"45",sangue:"B+",alergias:"Nenhuma conhecida",meds:"Nenhum",
+  resumoCurto:"Paciente fictícia de demonstração, acompanhamento pediátrico de rotina.",
+  resumoCompleto:"Paciente fictícia de demonstração para mostrar pediatria no círculo de especialidades quando o paciente é criança. Nenhum dado real.",
+  responsavel:"Dr. Exemplo",resumoVersoes:[],circulo:[{area:"Pediatria",medico:"Dra. Exemplo Criança"},{area:"Clínico geral",medico:"Dr. Exemplo Clínico"}],
+  diario:[],relatos:[],exames:[]}
+],solicitacoes:[
+ {id:1,pacienteId:1,de:"Dr. Exemplo Coluna (neurocirurgia)",para:"Dra. Exemplo Coração (cardiologia)",documento:"Carta de autorização cardiológica pré-operatória",motivo:"Cirurgia programada — exemplo.",status:"aguardando",quando:"2026-12-24 10:00",liberadoEm:"",liberadoPor:""}
+],registro:[
+ {quando:"2026-12-24 10:00",texto:"Dr. Exemplo Coluna solicitou Carta de autorização cardiológica pré-operatória a Dra. Exemplo Coração, paciente Maria Exemplo da Silva (fictícia)."}
+]};
+}
+let pacienteAtual=null, editandoDiario=null;
+function salvar(){try{localStorage.setItem("vitalink-clinica-demo",JSON.stringify(db))}catch(e){}}
+/* SEGURANÇA E REGISTRO (aprovado em 25/12/2026) */
+if(!Array.isArray(db.auditoria))db.auditoria=(db.registro||[]).map(r=>({quando:r.quando,medico:"—",acao:"Solicitação entre médicos",paciente:"",detalhe:r.texto}));
+if(!Array.isArray(db.qrs))db.qrs=[];
+db.pacientes.forEach(p=>{if(!p.responsavel)p.responsavel="Dr. Exemplo";if(!Array.isArray(p.resumoVersoes))p.resumoVersoes=[];(p.relatos||[]).forEach(r=>{if(!Array.isArray(r.versoes))r.versoes=[]})});
+(db.solicitacoes||[]).forEach(x=>{if(x.status==="liberado"&&!x.validoAte)x.validoAte=new Date(Date.now()+7*864e5).toISOString()});
+function agora(){return new Date().toLocaleString("pt-BR")}
+function registrar(acao,detalhe,paciente){
+  db.auditoria.unshift({quando:agora(),medico:db.medico||"Médico",acao,paciente:paciente||"",detalhe:detalhe||""});
+  salvar();
+}
+function statusDocumento(s){
+  if(s.status==="revogado")return"revogado";
+  if(s.status==="liberado"&&s.validoAte&&new Date(s.validoAte)<new Date())return"expirado";
+  return s.status;
+}
+function idade(nasc){if(!nasc)return"";const n=new Date(nasc),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))i--;return i+" anos"}
+
+/* LOGIN */
+let codigoSessao="";
+function entrar(nome){
+  db.medico=nome||$("nomeCurto").value.trim()||"Dr. Exemplo";
+  if($("codigo").value.trim())codigoSessao=$("codigo").value.trim();
+  if($("lembrar").checked){try{localStorage.setItem("vitalink-clinica-medico",db.medico)}catch(e){}}
+  $("medicoNome").textContent=db.medico;
+  $("clinicaNome").textContent=db.clinica;
+  $("telaLogin").classList.add("oculto");
+  $("areaMedico").classList.remove("oculto");
+  registrar("Entrou no aplicativo","Acesso do Médico.");
+  mostrarPacientes();salvar();reiniciarInatividade();
+}
+$("btnMostrarCodigo").onclick=()=>{
+  const campo=$("codigo"),btn=$("btnMostrarCodigo"),mostrar=campo.type==="password";
+  campo.type=mostrar?"text":"password";
+  btn.setAttribute("aria-pressed",String(mostrar));
+  btn.setAttribute("aria-label",mostrar?"Ocultar código profissional":"Mostrar código profissional");
+  btn.title=mostrar?"Ocultar código":"Mostrar código";
+  campo.focus();
+};
+$("btnEntrar").onclick=()=>{
+  if(!$("nomeCurto").value.trim()||!$("codigo").value.trim()){alert("Informe nome curto e código profissional. No protótipo, qualquer código entra.");return}
+  entrar();
+};
+$("btnQrLogin").onclick=()=>abrirQr("Entrar com QR Code","QR alternativo de entrada, não obrigatório. No protótipo é simulação: feche e entre com nome curto e código.",false);
+$("btnSair").onclick=()=>{try{localStorage.removeItem("vitalink-clinica-medico")}catch(e){}location.reload()};
+try{const lembrado=localStorage.getItem("vitalink-clinica-medico");if(lembrado)entrar(lembrado)}catch(e){}
+
+/* PACIENTES */
+function mostrarPacientes(){
+  $("telaPaciente").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPacientes").classList.remove("oculto");
+  const busca=$("buscaPaciente").value.trim().toLowerCase();
+  $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&p.nome.toLowerCase().includes(busca)).map(p=>`
+    <div class="paciente" data-paciente="${p.id}">
+      <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo</span></div>
+      <button type="button">Abrir prontuário</button>
+      <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
+    </div>`).join("")||'<p class="muted">Nenhum paciente encontrado.</p>';
+  document.querySelectorAll("[data-paciente]").forEach(el=>el.onclick=()=>abrirPaciente(+el.dataset.paciente));
+  document.querySelectorAll("[data-excluir-paciente]").forEach(b=>b.onclick=e=>{e.stopPropagation();pedirExcluirPaciente(+b.dataset.excluirPaciente)});
+  desenharExcluidos();
+}
+$("buscaPaciente").oninput=mostrarPacientes;
+$("btnNovoPaciente").onclick=()=>$("formNovoPaciente").classList.remove("oculto");
+$("btnCancelarPaciente").onclick=()=>$("formNovoPaciente").classList.add("oculto");
+$("btnSalvarPaciente").onclick=()=>{
+  const nome=$("npNome").value.trim();if(!nome){alert("Informe o nome do paciente.");return}
+  const p={id:Date.now(),nome,nasc:$("npNasc").value,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
+    resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[]};
+  p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");abrirPaciente(p.id);
+};
+let pacienteParaExcluir=null;
+function pedirExcluirPaciente(id){
+  pacienteParaExcluir=db.pacientes.find(p=>p.id===id);if(!pacienteParaExcluir)return;
+  $("excluirPacienteNome").textContent=pacienteParaExcluir.nome;
+  $("motivoExclusao").value="Faleceu";$("confirmarExcluir").value="";
+  $("erroExcluirPaciente").classList.add("oculto");
+  $("modalExcluirPaciente").classList.add("aberto");
+}
+$("btnConfirmarExcluirPaciente").onclick=()=>{
+  if(!pacienteParaExcluir)return;
+  if($("confirmarExcluir").value.trim().toLowerCase()!=="excluir"){$("erroExcluirPaciente").classList.remove("oculto");$("confirmarExcluir").focus();return}
+  const motivo=$("motivoExclusao").value;
+  pacienteParaExcluir.excluido={motivo,data:new Date().toISOString(),por:db.medico||"Médico"};
+  registrar("Excluiu paciente","Motivo: "+motivo+". Original guardado, nada apagado de verdade.",pacienteParaExcluir.nome);
+  salvar();$("modalExcluirPaciente").classList.remove("aberto");pacienteParaExcluir=null;pacienteAtual=null;
+  mostrarPacientes();
+};
+function desenharExcluidos(){
+  const ex=db.pacientes.filter(p=>p.excluido);
+  $("btnVerExcluidos").textContent=($("listaExcluidos").classList.contains("oculto")?"Ver":"Ocultar")+" pacientes excluídos ("+ex.length+")";
+  $("listaExcluidos").innerHTML=ex.length?ex.map(p=>`
+    <div class="paciente" style="cursor:default;opacity:.85">
+      <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">Excluído em ${fmtData(p.excluido.data.slice(0,10))} · Motivo: ${esc(p.excluido.motivo)} · por ${esc(p.excluido.por||"Médico")}. Original guardado, nada apagado de verdade.</span></div>
+      <button class="verde" data-restaurar-paciente="${p.id}">Restaurar</button>
+    </div>`).join(""):'<p class="muted">Nenhum paciente excluído.</p>';
+  document.querySelectorAll("[data-restaurar-paciente]").forEach(b=>b.onclick=()=>{
+    const p=db.pacientes.find(x=>x.id===+b.dataset.restaurarPaciente);if(!p)return;
+    delete p.excluido;registrar("Restaurou paciente","Paciente voltou para a lista.",p.nome);salvar();mostrarPacientes();
+  });
+}
+$("btnVerExcluidos").onclick=()=>{$("listaExcluidos").classList.toggle("oculto");desenharExcluidos()};
+
+/* DENTRO DO PACIENTE */
+function abrirPaciente(id){
+  pacienteAtual=db.pacientes.find(p=>p.id===id);if(!pacienteAtual)return;
+  $("telaPacientes").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPaciente").classList.remove("oculto");
+  registrar("Abriu paciente","Abriu o prontuário.",pacienteAtual.nome);
+  desenharPaciente();window.scrollTo(0,0);
+}
+$("btnVoltarPacientes").onclick=mostrarPacientes;
+$("btnExcluirPaciente").onclick=()=>{if(pacienteAtual)pedirExcluirPaciente(pacienteAtual.id)};
+document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#menuPaciente button").forEach(x=>x.classList.remove("ativo"));b.classList.add("ativo");
+  $(b.dataset.alvo).scrollIntoView({behavior:"smooth",block:"start"});
+});
+function desenharPaciente(){
+  const p=pacienteAtual;
+  $("pacNome").textContent=p.nome;
+  $("pacMeta").textContent=[idade(p.nasc),p.nasc?"nasc. "+fmtData(p.nasc):"",p.tel].filter(Boolean).join(" · ");
+  $("resumoCurto").textContent=p.resumoCurto;
+  $("resumoCompleto").textContent=p.resumoCompleto;
+  $("resumoCompleto").classList.add("oculto");$("btnLerResumo").textContent="Ler resumo completo";
+  const arquivos=p.exames.reduce((s,e)=>s+e.itens.length,0);
+  $("contagemHistorico").textContent=`Histórico completo. Cuidado conectado. ${p.relatos.length} relato(s), ${arquivos} arquivo(s), ${p.exames.length} pasta(s) de exame.`;
+  const souResponsavel=db.medico===p.responsavel;
+  $("circulo").innerHTML=p.circulo.length?p.circulo.map((c,i)=>`<span class="tag">${esc(c.area)}: ${esc(c.medico)} ${souResponsavel?`<button class="claro" style="height:22px;padding:0 7px" data-remover-circulo="${i}" title="Remover do círculo">Remover</button>`:""}</span>`).join(""):'<span class="muted">Nenhum médico no círculo ainda.</span>';
+  $("circuloRegra").textContent="Médico responsável: "+p.responsavel+". "+(souResponsavel?"Você é o responsável: pode adicionar e remover médicos do círculo, e fica registrado.":"Só o médico responsável adiciona ou remove médico do círculo. Para demonstrar, entre com o nome curto "+p.responsavel+".")+" Médico de fora do círculo não acessa.";
+  $("formCirculo").classList.toggle("oculto",!souResponsavel);
+  document.querySelectorAll("[data-remover-circulo]").forEach(b=>b.onclick=()=>{
+    const c=p.circulo[+b.dataset.removerCirculo];
+    if(!confirm("Remover "+c.medico+" ("+c.area+") do círculo deste paciente? Fica registrado."))return;
+    p.circulo.splice(+b.dataset.removerCirculo,1);
+    registrar("Removeu médico do círculo",c.area+": "+c.medico+".",p.nome);salvar();desenharPaciente();
+  });
+  desenharFicha();desenharDiario();desenharRelatos();desenharFiltros();desenharPastas();
+}
+$("btnLerResumo").onclick=()=>{
+  const aberto=$("resumoCompleto").classList.toggle("oculto")===false;
+  $("btnLerResumo").textContent=aberto?"Recolher":"Ler resumo completo";
+};
+$("btnAdicionarCirculo").onclick=()=>{
+  const p=pacienteAtual;if(!p)return;
+  if(db.medico!==p.responsavel){alert("Só o médico responsável ("+p.responsavel+") adiciona médico ao círculo.");return}
+  const area=$("circArea").value.trim(),medico=$("circMedico").value.trim();
+  if(!area||!medico){alert("Informe especialidade e médico.");return}
+  p.circulo.push({area,medico});$("circArea").value="";$("circMedico").value="";
+  registrar("Adicionou médico ao círculo",area+": "+medico+".",p.nome);salvar();desenharPaciente();
+};
+$("btnEditarResumo").onclick=()=>{$("edResumoCurto").value=pacienteAtual.resumoCurto;$("edResumoCompleto").value=pacienteAtual.resumoCompleto;$("formResumo").classList.remove("oculto")};
+$("btnCancelarResumo").onclick=()=>$("formResumo").classList.add("oculto");
+$("btnSalvarResumo").onclick=()=>{
+  const p=pacienteAtual;
+  if(p.resumoCurto!==$("edResumoCurto").value||p.resumoCompleto!==$("edResumoCompleto").value){
+    p.resumoVersoes.unshift({quando:agora(),medico:db.medico,curto:p.resumoCurto,completo:p.resumoCompleto});
+    registrar("Editou resumo","Versão anterior do resumo guardada.",p.nome);
+  }
+  p.resumoCurto=$("edResumoCurto").value;p.resumoCompleto=$("edResumoCompleto").value;
+  salvar();$("formResumo").classList.add("oculto");desenharPaciente();
+};
+$("btnVersoesResumo").onclick=()=>{
+  const p=pacienteAtual,box=$("versoesResumo");
+  box.innerHTML="<h3>VERSÕES ANTERIORES DO RESUMO</h3>"+(p.resumoVersoes.length?p.resumoVersoes.map(v=>
+    `<div class="relato"><span class="tag">${esc(v.quando)} · ${esc(v.medico)}</span><p class="abnt"><b>Curto:</b> ${esc(v.curto)}</p><p class="abnt"><b>Completo:</b> ${esc(v.completo||"—")}</p></div>`).join("")
+    :'<p class="muted">Nenhuma versão anterior ainda. Ao editar o resumo, a versão anterior fica guardada aqui.</p>');
+  box.classList.toggle("oculto");
+};
+
+/* FICHA */
+function desenharFicha(){
+  const p=pacienteAtual;
+  $("fichaLeitura").innerHTML=`<table>
+   <tr><th>Nome</th><td>${esc(p.nome)}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
+   <tr><th>Endereço</th><td colspan="3">${esc(p.rua||"—")}${p.numero?", nº "+esc(p.numero):", S/N"}</td></tr>
+   <tr><th>Tipo sanguíneo</th><td>${esc(p.sangue||"—")}</td><th>Alergias</th><td>${esc(p.alergias||"—")}</td></tr>
+   <tr><th>Medicamentos atuais</th><td colspan="3">${esc(p.meds||"—")}</td></tr></table>`;
+}
+$("btnEditarFicha").onclick=()=>{
+  const p=pacienteAtual;
+  $("fNome").value=p.nome;$("fTel").value=p.tel;$("fRua").value=p.rua;$("fNumero").value=p.numero==="S/N"?"":p.numero;
+  $("fSangue").value=p.sangue;$("fAlergias").value=p.alergias;$("fMeds").value=p.meds;
+  $("formFicha").classList.remove("oculto");
+};
+$("btnCancelarFicha").onclick=()=>$("formFicha").classList.add("oculto");
+$("formFicha").onsubmit=e=>{
+  e.preventDefault();const p=pacienteAtual;
+  p.nome=$("fNome").value;p.tel=$("fTel").value;p.rua=$("fRua").value;p.numero=$("fNumero").value.trim()||"S/N";
+  p.sangue=$("fSangue").value;p.alergias=$("fAlergias").value;p.meds=$("fMeds").value;
+  registrar("Editou ficha","Dados da ficha atualizados.",p.nome);salvar();$("formFicha").classList.add("oculto");desenharPaciente();
+};
+
+/* DIÁRIO */
+function desenharDiario(){
+  const lista=[...pacienteAtual.diario].sort((a,b)=>b.data.localeCompare(a.data));
+  $("listaDiario").innerHTML=lista.map(d=>`
+   <div class="relato"><span class="tag">${esc(d.patologia)} · ${fmtData(d.data)}</span>
+   <b>${esc(d.titulo)}</b><p class="abnt">${esc(d.texto)}</p>
+   <div class="botoes"><button class="claro" data-ed-diario="${d.id}">EDITAR</button><button class="claro" data-ex-diario="${d.id}">EXCLUIR</button></div></div>`).join("")
+   ||'<p class="muted">Nenhuma anotação ainda.</p>';
+  document.querySelectorAll("[data-ed-diario]").forEach(b=>b.onclick=()=>{
+    const d=pacienteAtual.diario.find(x=>x.id==b.dataset.edDiario);editandoDiario=d.id;
+    $("dPatologia").value=d.patologia;$("dTitulo").value=d.titulo;$("dData").value=d.data;$("dTexto").value=d.texto;
+    $("btnSalvarDiario").textContent="Salvar edição";
+  });
+  document.querySelectorAll("[data-ex-diario]").forEach(b=>b.onclick=()=>{
+    if(confirm("Excluir esta anotação? Na versão real, ela some do portal e o original continua guardado no servidor.")){
+      pacienteAtual.diario=pacienteAtual.diario.filter(x=>x.id!=b.dataset.exDiario);registrar("Excluiu anotação do diário","Original guardado na versão real.",pacienteAtual.nome);salvar();desenharDiario();
+    }
+  });
+}
+$("btnSalvarDiario").onclick=()=>{
+  if(!$("dTitulo").value.trim()||!$("dTexto").value.trim()){alert("Informe título e anotação.");return}
+  const dados={patologia:$("dPatologia").value,titulo:$("dTitulo").value.trim(),data:$("dData").value||hoje(),texto:$("dTexto").value.trim()};
+  if(editandoDiario){Object.assign(pacienteAtual.diario.find(x=>x.id===editandoDiario),dados);editandoDiario=null;$("btnSalvarDiario").textContent="Salvar anotação"}
+  else pacienteAtual.diario.push({id:Date.now(),...dados});
+  registrar("Editou diário","Anotação salva: "+dados.titulo+".",pacienteAtual.nome);$("dTitulo").value="";$("dTexto").value="";salvar();desenharDiario();
+};
+$("btnAnexar").onclick=()=>$("arquivoAnexo").click();
+$("arquivoAnexo").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const data=$("dataAnexo").value||hoje();
+  pacienteAtual.exames.push({id:Date.now(),titulo:f.name.replace(/\.[^.]+$/,""),tipo:"Outro",data,medico:db.medico,
+    itens:[{nome:f.name,img:exameImg("Documento anexado",[f.name,"Data: "+fmtData(data),"Protótipo: arquivo não enviado a servidor"])}]});
+  $("anexoInfo").textContent="Anexado em EXAMES: "+f.name+" ("+fmtData(data)+").";
+  registrar("Anexou documento",f.name+" entrou em EXAMES.",pacienteAtual.nome);salvar();desenharFiltros();desenharPastas();desenharPacienteContagem();
+};
+function desenharPacienteContagem(){const p=pacienteAtual;const arquivos=p.exames.reduce((s,e)=>s+e.itens.length,0);
+  $("contagemHistorico").textContent=`Histórico completo. Cuidado conectado. ${p.relatos.length} relato(s), ${arquivos} arquivo(s), ${p.exames.length} pasta(s) de exame.`}
+
+/* RELATO */
+function desenharRelatos(){
+  const lista=[...pacienteAtual.relatos].sort((a,b)=>a.data.localeCompare(b.data));
+  $("listaRelatos").innerHTML=lista.map(r=>`
+   <div class="relato"><span class="tag">${fmtData(r.data)}</span> <b>${esc(r.titulo)}</b>
+   <p class="abnt previa" id="relatoTexto${r.id}">${esc(r.texto)}</p>
+   <div class="botoes">
+     <button class="claro" data-ler-relato="${r.id}">Ler relato completo</button>
+     <button data-ed-relato="${r.id}">✏️ Editar relato</button>
+     <button class="claro" data-ex-relato="${r.id}">EXCLUIR</button>
+     <button class="claro" data-versoes-relato="${r.id}">Versões anteriores (${(r.versoes||[]).length})</button>
+   </div>
+   <div class="oculto" id="versoesRelato${r.id}">${(r.versoes||[]).length?r.versoes.map(v=>`<div class="relato"><span class="tag">${esc(v.quando)} · ${esc(v.medico)}</span><p class="abnt">${esc(v.texto)}</p></div>`).join(""):'<p class="muted">Nenhuma versão anterior ainda.</p>'}</div>
+   <div class="oculto" id="formRelato${r.id}">
+     <textarea rows="6" spellcheck="true" lang="pt-BR" id="edRelato${r.id}">${esc(r.texto)}</textarea>
+     <div class="botoes"><button class="verde" data-salvar-relato="${r.id}">Salvar</button><button class="claro" data-cancelar-relato="${r.id}">Cancelar</button></div>
+   </div></div>`).join("")||'<p class="muted">Nenhum relato ainda.</p>';
+  document.querySelectorAll("[data-ler-relato]").forEach(b=>b.onclick=()=>{
+    const t=$("relatoTexto"+b.dataset.lerRelato);const recolhido=t.classList.toggle("previa");
+    b.textContent=recolhido?"Ler relato completo":"Recolher";
+  });
+  document.querySelectorAll("[data-ed-relato]").forEach(b=>b.onclick=()=>$("formRelato"+b.dataset.edRelato).classList.remove("oculto"));
+  document.querySelectorAll("[data-cancelar-relato]").forEach(b=>b.onclick=()=>$("formRelato"+b.dataset.cancelarRelato).classList.add("oculto"));
+  document.querySelectorAll("[data-versoes-relato]").forEach(b=>b.onclick=()=>$("versoesRelato"+b.dataset.versoesRelato).classList.toggle("oculto"));
+  document.querySelectorAll("[data-salvar-relato]").forEach(b=>b.onclick=()=>{
+    const r=pacienteAtual.relatos.find(x=>x.id==b.dataset.salvarRelato);
+    const novo=$("edRelato"+b.dataset.salvarRelato).value;
+    if(r.texto!==novo){
+      if(!Array.isArray(r.versoes))r.versoes=[];
+      r.versoes.unshift({quando:agora(),medico:db.medico,texto:r.texto});
+      registrar("Editou relato","Relato: "+r.titulo+". Versão anterior guardada.",pacienteAtual.nome);
+    }
+    r.texto=novo;salvar();desenharRelatos();
+  });
+  document.querySelectorAll("[data-ex-relato]").forEach(b=>b.onclick=()=>{
+    if(confirm("Excluir este relato? Na versão real, ele some do portal e o original continua guardado no servidor.")){
+      pacienteAtual.relatos=pacienteAtual.relatos.filter(x=>x.id!=b.dataset.exRelato);registrar("Excluiu relato","Original guardado na versão real.",pacienteAtual.nome);salvar();desenharRelatos();
+    }
+  });
+}
+
+/* EXAMES */
+function desenharFiltros(){
+  const tipos=[...new Set(pacienteAtual.exames.map(e=>e.tipo))];
+  const medicos=[...new Set(pacienteAtual.exames.map(e=>e.medico))];
+  $("filtroTipo").innerHTML='<option value="">Todos</option>'+tipos.map(t=>`<option>${esc(t)}</option>`).join("");
+  $("filtroMedico").innerHTML='<option value="">Todos</option>'+medicos.map(m=>`<option>${esc(m)}</option>`).join("");
+}
+["filtroTipo","filtroMedico","filtroBusca","filtroOrdem"].forEach(id=>$(id).addEventListener("input",desenharPastas));
+function desenharPastas(){
+  $("pastaAberta").classList.add("oculto");$("pastas").classList.remove("oculto");
+  const ordem=$("filtroOrdem").value;
+  const numeradas=[...pacienteAtual.exames].sort((a,b)=>b.data.localeCompare(a.data)).map((e,i)=>({...e,num:i+1}));
+  const lista=numeradas.filter(e=>
+    (!$("filtroTipo").value||e.tipo===$("filtroTipo").value)&&
+    (!$("filtroMedico").value||e.medico===$("filtroMedico").value)&&
+    e.titulo.toLowerCase().includes($("filtroBusca").value.trim().toLowerCase()))
+    .sort((a,b)=>ordem==="desc"?b.data.localeCompare(a.data):a.data.localeCompare(b.data));
+  $("pastas").innerHTML=lista.map(e=>`
+   <div class="pasta" data-pasta="${e.id}">
+     <span class="num">${e.num}</span>
+     ${e.itens.length===0?`<button class="menos" data-apagar-pasta="${e.id}" title="Apagar pasta vazia">−</button>`:""}
+     <div class="icone">📁</div><div class="titulo">${esc(e.titulo)}</div>
+     <div class="meta">${fmtData(e.data)}<br>${esc(e.tipo)}<br>Solicitante: ${esc(e.medico)}</div>
+     <div class="cont">Exame e laudo (${e.itens.length})</div>
+   </div>`).join("")||'<p class="muted">Nenhuma pasta encontrada.</p>';
+  document.querySelectorAll("[data-pasta]").forEach(el=>el.onclick=ev=>{
+    if(ev.target.closest("[data-apagar-pasta]"))return;
+    abrirPasta(+el.dataset.pasta);
+  });
+  document.querySelectorAll("[data-apagar-pasta]").forEach(b=>b.onclick=()=>{
+    const e=pacienteAtual.exames.find(x=>x.id==b.dataset.apagarPasta);
+    if(e.itens.length){alert("Pasta com exame não apaga.");return}
+    if(prompt("Pasta vazia. Digite excluir para confirmar:")==="excluir"){
+      pacienteAtual.exames=pacienteAtual.exames.filter(x=>x.id!==e.id);registrar("Apagou pasta vazia",e.titulo+".",pacienteAtual.nome);salvar();desenharFiltros();desenharPastas();
+    }
+  });
+}
+function abrirPasta(id){
+  const e=pacienteAtual.exames.find(x=>x.id===id);
+  $("pastas").classList.add("oculto");$("pastaAberta").classList.remove("oculto");
+  $("pastaAberta").innerHTML=`
+   <div class="botoes"><button class="claro" id="btnVoltarPastas">‹ Voltar</button></div>
+   <h3>${esc(e.titulo)} — ${fmtData(e.data)}</h3>
+   <p class="muted">Solicitante: ${esc(e.medico)} · Tipo: ${esc(e.tipo)} · Laudo original inteiro, sem recorte.</p>
+   ${e.itens.map((it,i)=>`<div class="botoes"><button data-item="${i}">Clique aqui para ver: ${esc(it.nome)}</button></div>`).join("")||'<p class="muted">Pasta vazia, sem arquivo.</p>'}`;
+  $("btnVoltarPastas").onclick=desenharPastas;
+  document.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>abrirZoom(e.itens[+b.dataset.item]));
+}
+
+/* ZOOM 100% a 1000% com arraste */
+let zoom=1,panX=0,panY=0,arrastando=null;
+function aplicarZoom(){
+  $("zoomImg").style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
+  $("zoomNivel").textContent=Math.round(zoom*100)+"%";
+}
+function abrirZoom(item){
+  $("zoomTitulo").textContent=item.nome;$("zoomImg").src=item.img;
+  zoom=1;panX=0;panY=0;aplicarZoom();$("modalZoom").classList.add("aberto");
+}
+$("zoomMais").onclick=()=>{zoom=Math.min(10,zoom*1.4);aplicarZoom()};
+$("zoomMenos").onclick=()=>{zoom=Math.max(1,zoom/1.4);if(zoom===1){panX=0;panY=0}aplicarZoom()};
+const za=$("zoomArea");
+za.addEventListener("pointerdown",e=>{arrastando={x:e.clientX-panX,y:e.clientY-panY};za.setPointerCapture(e.pointerId)});
+za.addEventListener("pointermove",e=>{if(!arrastando)return;panX=e.clientX-arrastando.x;panY=e.clientY-arrastando.y;aplicarZoom()});
+za.addEventListener("pointerup",()=>arrastando=null);
+za.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.min(10,Math.max(1,zoom*(e.deltaY<0?1.15:0.87)));aplicarZoom()},{passive:false});
+
+/* SOLICITAÇÕES ENTRE MÉDICOS */
+$("btnNovaSolicitacao").onclick=()=>{
+  if(!pacienteAtual.circulo.length){alert("Este paciente ainda não tem médicos no círculo.");return}
+  $("solMedico").innerHTML=pacienteAtual.circulo.map(c=>`<option>${esc(c.medico)} (${esc(c.area)})</option>`).join("");
+  $("modalSolicitar").classList.add("aberto");
+};
+$("btnEnviarSolicitacao").onclick=()=>{
+  const documento=$("solDocumento").value.trim();if(!documento){alert("Informe o documento solicitado.");return}
+  const quando=new Date().toLocaleString("pt-BR");
+  const s={id:Date.now(),pacienteId:pacienteAtual.id,de:db.medico+" (médico responsável)",para:$("solMedico").value,
+    documento,motivo:$("solMotivo").value.trim(),status:"aguardando",quando,liberadoEm:"",liberadoPor:""};
+  db.solicitacoes.push(s);
+  registrar("Solicitou documento",documento+" solicitado a "+s.para+".",pacienteAtual.nome);
+  salvar();$("modalSolicitar").classList.remove("aberto");mostrarSolicitacoes();
+};
+$("btnSolicitacoes").onclick=mostrarSolicitacoes;
+$("btnVoltarSolicitacoes").onclick=()=>pacienteAtual?abrirPaciente(pacienteAtual.id):mostrarPacientes();
+function mostrarSolicitacoes(){
+  $("telaPacientes").classList.add("oculto");$("telaPaciente").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaSolicitacoes").classList.remove("oculto");
+  $("listaSolicitacoes").innerHTML=db.solicitacoes.map(s=>{
+    const pac=db.pacientes.find(p=>p.id===s.pacienteId);
+    return `<div class="doc" style="margin:10px 0">
+     <b>${esc(s.documento)}</b> <span class="tag">${{aguardando:"Aguardando liberação",liberado:"Liberado",expirado:"Expirado",revogado:"Revogado"}[statusDocumento(s)]}</span><br>
+     <span class="muted">Paciente: ${esc(pac?pac.nome:"—")}<br>Quem solicitou: ${esc(s.de)}<br>Quem foi solicitado: ${esc(s.para)}<br>Quando: ${esc(s.quando)}${s.motivo?"<br>Motivo: "+esc(s.motivo):""}
+     ${s.liberadoEm?`<br>Quem liberou: ${esc(s.liberadoPor)} em ${esc(s.liberadoEm)}<br>Válido até: ${esc(new Date(s.validoAte).toLocaleString("pt-BR"))}`:""}
+     ${s.status==="revogado"?`<br>Revogado por ${esc(s.revogadoPor||"")} em ${esc(s.revogadoEm||"")}`:""}</span>
+     <div class="botoes">
+       ${statusDocumento(s)==="aguardando"?`<select data-prazo="${s.id}" style="width:170px;height:29px"><option value="1">Validade: 1 dia</option><option value="7" selected>Validade: 7 dias</option><option value="30">Validade: 30 dias</option></select><button class="verde" data-liberar="${s.id}">Simular liberação pelo médico solicitado</button>`:""}
+       ${statusDocumento(s)==="liberado"?`<button data-ver-doc="${s.id}">Ver documento (somente leitura)</button><button class="excluir" data-revogar-doc="${s.id}">Revogar documento</button>`:""}
+       ${["expirado","revogado"].includes(statusDocumento(s))?`<button class="claro" data-ver-doc="${s.id}">Tentar abrir documento</button>`:""}
+     </div></div>`;
+  }).join("")||'<p class="muted">Nenhuma solicitação.</p>';
+  $("registroSolicitacoes").innerHTML="<table><tr><th>Data e hora</th><th>Médico</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
+    db.auditoria.filter(r=>/documento/i.test(r.acao)).map(r=>`<tr><td>${esc(r.quando)}</td><td>${esc(r.medico)}</td><td>${esc(r.acao)}</td><td>${esc(r.paciente)}</td><td>${esc(r.detalhe)}</td></tr>`).join("")+"</table>";
+  document.querySelectorAll("[data-liberar]").forEach(b=>b.onclick=()=>{
+    const s=db.solicitacoes.find(x=>x.id==b.dataset.liberar);
+    const sel=document.querySelector(`[data-prazo="${s.id}"]`);
+    const dias=sel?+sel.value:7;
+    s.status="liberado";s.liberadoPor=s.para;s.liberadoEm=agora();
+    s.validoAte=new Date(Date.now()+dias*864e5).toISOString();
+    const pac=db.pacientes.find(p=>p.id===s.pacienteId);
+    registrar("Liberou documento",s.para+" liberou somente "+s.documento+" para "+s.de+", válido por "+dias+" dia(s) até "+new Date(s.validoAte).toLocaleString("pt-BR")+". Histórico inteiro não foi liberado.",pac?pac.nome:"");
+    salvar();mostrarSolicitacoes();
+  });
+  document.querySelectorAll("[data-revogar-doc]").forEach(b=>b.onclick=()=>{
+    const s=db.solicitacoes.find(x=>x.id==b.dataset.revogarDoc);
+    if(!confirm("Revogar este documento? O solicitante não abre mais. Fica registrado."))return;
+    s.status="revogado";s.revogadoPor=db.medico;s.revogadoEm=agora();
+    const pac=db.pacientes.find(p=>p.id===s.pacienteId);
+    registrar("Revogou documento",s.documento+" revogado.",pac?pac.nome:"");
+    salvar();mostrarSolicitacoes();
+  });
+  document.querySelectorAll("[data-ver-doc]").forEach(b=>b.onclick=()=>{
+    const s=db.solicitacoes.find(x=>x.id==b.dataset.verDoc);
+    const pac=db.pacientes.find(p=>p.id===s.pacienteId);
+    if(statusDocumento(s)!=="liberado"){
+      registrar("Tentou abrir documento "+statusDocumento(s),s.documento+" não abriu: "+statusDocumento(s)+".",pac?pac.nome:"");
+      alert("Documento "+statusDocumento(s)+". Não abre. Solicite de novo ao médico do círculo.");
+      mostrarSolicitacoes();return;
+    }
+    registrar("Abriu documento liberado",s.documento+", somente leitura, válido até "+new Date(s.validoAte).toLocaleString("pt-BR")+".",pac?pac.nome:"");
+    $("documentoConteudo").innerHTML=`
+     <h3>${esc(s.documento)}</h3>
+     <p class="abnt">Documento de demonstração emitido para o paciente fictício ${esc(pac?pac.nome:"")}, a pedido de ${esc(s.de)}. Somente este documento foi liberado, nunca o histórico inteiro. Paciente não viu a troca e não carregou documento.</p>
+     <div class="assinatura">Assinatura eletrônica de quem emitiu: <b>${esc(s.liberadoPor)}</b><br>Liberado em ${esc(s.liberadoEm)} · Válido até ${esc(new Date(s.validoAte).toLocaleString("pt-BR"))} · Somente leitura para o solicitante.</div>`;
+    $("modalDocumento").classList.add("aberto");
+  });
+}
+
+/* QR SOMENTE LEITURA com validade e revogação (simulação) */
+let qrAtual=null;
+function desenharGradeQr(seed){
+  let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+  let html="";
+  for(let yy=0;yy<21;yy++)for(let xx=0;xx<21;xx++){
+    const canto=(xx<7&&yy<7)||(xx>13&&yy<7)||(xx<7&&yy>13);
+    const borda=canto&&(xx===0||xx===6||yy===0||yy===6||xx===14||xx===20||yy===14||yy===20);
+    const centro=(canto&&xx>1&&xx<5&&yy>1&&yy<5)||(canto&&xx>15&&xx<19&&yy>1&&yy<5)||(canto&&xx>1&&xx<5&&yy>15&&yy<19);
+    html+=`<i class="${borda||centro||(!canto&&rnd()>.52)?"p":""}"></i>`;
+  }
+  $("qrGrade").innerHTML=html;
+}
+function statusQr(q){
+  if(!q)return"nenhum";
+  if(q.revogado)return"revogado";
+  if(new Date(q.expira)<new Date())return"expirado";
+  return"válido";
+}
+function mostrarStatusQr(){
+  const st=statusQr(qrAtual);
+  $("qrStatus").textContent=!qrAtual?"Nenhum QR gerado ainda. Escolha a validade e toque em Gerar QR."
+    :st==="válido"?"QR válido até "+new Date(qrAtual.expira).toLocaleString("pt-BR")+". Somente leitura."
+    :"QR "+st+". Não abre. Gere um novo se precisar.";
+  $("qrGrade").style.opacity=st==="válido"?"1":".25";
+}
+function abrirQr(titulo,texto,comControles){
+  $("qrTitulo").textContent=titulo;$("qrTexto").textContent=texto;
+  $("qrControles").classList.toggle("oculto",!comControles);
+  if(comControles){
+    qrAtual=[...db.qrs].reverse().find(q=>pacienteAtual&&q.pacienteId===pacienteAtual.id)||null;
+    desenharGradeQr(qrAtual?qrAtual.seed:7);mostrarStatusQr();
+  }else desenharGradeQr(7);
+  $("modalQr").classList.add("aberto");
+}
+$("btnGerarQr").onclick=()=>{
+  if(!pacienteAtual)return;
+  const minutos=+$("qrValidade").value;
+  qrAtual={id:Date.now(),pacienteId:pacienteAtual.id,seed:Math.floor(Math.random()*1e9)+1,
+    criado:agora(),expira:new Date(Date.now()+minutos*6e4).toISOString(),revogado:false,por:db.medico};
+  db.qrs.push(qrAtual);
+  registrar("Gerou QR somente leitura","Válido por "+(minutos>=60?(minutos/60)+" hora(s)":minutos+" minutos")+", até "+new Date(qrAtual.expira).toLocaleString("pt-BR")+".",pacienteAtual.nome);
+  salvar();desenharGradeQr(qrAtual.seed);mostrarStatusQr();
+};
+$("btnRevogarQr").onclick=()=>{
+  if(!qrAtual||statusQr(qrAtual)!=="válido"){alert("Não há QR válido para revogar.");return}
+  qrAtual.revogado=true;qrAtual.revogadoPor=db.medico;qrAtual.revogadoEm=agora();
+  registrar("Revogou QR somente leitura","QR revogado, não abre mais.",pacienteAtual?pacienteAtual.nome:"");
+  salvar();mostrarStatusQr();
+};
+$("btnQrPaciente").onclick=()=>abrirQr("QR do paciente — somente leitura",
+  "Caminho de integração e identificação entre os médicos deste paciente, com validade e revogação. Quem lê pelo QR não edita, não exclui e não vira usuário do sistema do outro. QR expirado ou revogado não abre.",true);
+
+/* REGISTRO DE ACESSOS E AÇÕES */
+$("btnRegistro").onclick=()=>{
+  $("telaPacientes").classList.add("oculto");$("telaPaciente").classList.add("oculto");
+  $("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.remove("oculto");
+  $("listaRegistro").innerHTML="<table><tr><th>Data e hora</th><th>Médico</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
+    db.auditoria.map(r=>`<tr><td>${esc(r.quando)}</td><td>${esc(r.medico)}</td><td>${esc(r.acao)}</td><td>${esc(r.paciente||"—")}</td><td>${esc(r.detalhe)}</td></tr>`).join("")+"</table>"
+    ||'<p class="muted">Nenhum registro ainda.</p>';
+};
+$("btnVoltarRegistro").onclick=()=>pacienteAtual?abrirPaciente(pacienteAtual.id):mostrarPacientes();
+
+/* BLOQUEIO POR INATIVIDADE (demonstração: 60 segundos) */
+const TEMPO_BLOQUEIO=60;
+let segundosRestantes=TEMPO_BLOQUEIO,bloqueado=false;
+function reiniciarInatividade(){segundosRestantes=TEMPO_BLOQUEIO}
+["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(!bloqueado)reiniciarInatividade()},{passive:true}));
+setInterval(()=>{
+  if($("areaMedico").classList.contains("oculto")||bloqueado)return;
+  segundosRestantes--;
+  $("inatividadeInfo").textContent="Bloqueio em "+Math.max(0,segundosRestantes)+"s (demonstração)";
+  if(segundosRestantes<=0){
+    bloqueado=true;$("codigoDesbloqueio").value="";
+    $("modalBloqueio").classList.add("aberto");
+    registrar("Tela bloqueada","Bloqueio por inatividade ("+TEMPO_BLOQUEIO+"s na demonstração).",pacienteAtual?pacienteAtual.nome:"");
+  }
+},1000);
+$("btnDesbloquear").onclick=()=>{
+  const codigo=$("codigoDesbloqueio").value.trim();
+  if(!codigo){alert("Informe o código profissional para desbloquear.");return}
+  if(codigoSessao&&codigo!==codigoSessao){alert("Código diferente do usado na entrada. Tente de novo.");return}
+  bloqueado=false;reiniciarInatividade();
+  $("modalBloqueio").classList.remove("aberto");
+  registrar("Desbloqueou a tela","Desbloqueio pelo código profissional.",pacienteAtual?pacienteAtual.nome:"");
+};
+document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>$(b.dataset.fechar).classList.remove("aberto"));
+salvar();
+</script>
+</body>
+</html>
