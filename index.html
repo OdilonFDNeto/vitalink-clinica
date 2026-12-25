@@ -1026,21 +1026,30 @@ function mostrarRegistro(origem){
 };
 $("btnVoltarRegistro").onclick=()=>voltarParaOrigem(origemRegistro);
 
-/* BLOQUEIO POR INATIVIDADE (demonstração: 60 segundos) */
-const TEMPO_BLOQUEIO=60;
+/* BLOQUEIO POR INATIVIDADE: código mantido, desligado por configuração.
+   Para outro uso futuro, mudar INACTIVITY_ENABLED para true na configuração. */
+const CONFIG_INATIVIDADE=window.VITALINK_CLINICA_CONFIG||{};
+const BLOQUEIO_INATIVIDADE_ATIVO=CONFIG_INATIVIDADE.INACTIVITY_ENABLED===true;
+const TEMPO_BLOQUEIO=Number(CONFIG_INATIVIDADE.INACTIVITY_SECONDS)>0?Number(CONFIG_INATIVIDADE.INACTIVITY_SECONDS):60;
 let segundosRestantes=TEMPO_BLOQUEIO,bloqueado=false;
-function reiniciarInatividade(){segundosRestantes=TEMPO_BLOQUEIO}
-["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(!bloqueado)reiniciarInatividade()},{passive:true}));
-setInterval(()=>{
-  if($("areaMedico").classList.contains("oculto")||bloqueado)return;
-  segundosRestantes--;
-  $("inatividadeInfo").textContent="Bloqueio em "+Math.max(0,segundosRestantes)+"s (demonstração)";
-  if(segundosRestantes<=0){
-    bloqueado=true;$("codigoDesbloqueio").value="";
-    $("modalBloqueio").classList.add("aberto");
-    registrar("Tela bloqueada","Bloqueio por inatividade ("+TEMPO_BLOQUEIO+"s na demonstração).",pacienteAtual?pacienteAtual.nome:"");
-  }
-},1000);
+function reiniciarInatividade(){if(BLOQUEIO_INATIVIDADE_ATIVO)segundosRestantes=TEMPO_BLOQUEIO}
+if(BLOQUEIO_INATIVIDADE_ATIVO){
+  ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(!bloqueado)reiniciarInatividade()},{passive:true}));
+  setInterval(()=>{
+    if($("areaMedico").classList.contains("oculto")||bloqueado)return;
+    segundosRestantes--;
+    $("inatividadeInfo").textContent="Bloqueio em "+Math.max(0,segundosRestantes)+"s (demonstração)";
+    if(segundosRestantes<=0){
+      bloqueado=true;$("codigoDesbloqueio").value="";
+      $("modalBloqueio").classList.add("aberto");
+      registrar("Tela bloqueada","Bloqueio por inatividade ("+TEMPO_BLOQUEIO+"s na demonstração).",pacienteAtual?pacienteAtual.nome:"");
+    }
+  },1000);
+}else{
+  $("inatividadeInfo").textContent="";
+  $("inatividadeInfo").classList.add("oculto");
+  $("modalBloqueio").classList.remove("aberto");
+}
 $("btnDesbloquear").onclick=()=>{
   const codigo=$("codigoDesbloqueio").value.trim();
   if(!codigo){alert("Informe o código profissional para desbloquear.");return}

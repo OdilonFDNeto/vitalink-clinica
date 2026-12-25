@@ -3,5 +3,7 @@
 window.VITALINK_CLINICA_CONFIG = {
   API_BASE: "https://rebemgfcpsoigrjnedou.supabase.co/functions/v1/clinica",
   CLINIC_EMAIL: "vitalink.saudehumana@gmail.com",
+  // Bloqueio por inatividade desligado na demonstração; ligar só para outro uso futuro.
+  INACTIVITY_ENABLED: false,
   INACTIVITY_SECONDS: 300
 };
