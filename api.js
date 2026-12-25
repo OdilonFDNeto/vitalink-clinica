@@ -16,21 +16,21 @@ window.VitaLinkClinicaAPI = (() => {
   return {
     configured: () => !!base,
     login: async (nomeCurto, codigo) => {
-      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto, codigo }) });
+      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto, nome_curto: nomeCurto, codigo }) });
       localStorage.setItem("vitalink-clinica-token", data.token);
       return data;
     },
     logout: () => localStorage.removeItem("vitalink-clinica-token"),
     patients: () => call("/patients"),
-    createPatient: (p) => call("/patients", { method: "POST", body: JSON.stringify(p) }),
+    createPatient: (p) => call("/patients", { method: "POST", body: JSON.stringify({ nome: p.nome, nascimento: p.nascimento || p.nasc || null, telefone: p.telefone || p.tel || null, rua: p.rua || null, numero: p.numero || null }) }),
     archivePatient: (id, motivo) => call("/patients/" + id + "/archive", { method: "POST", body: JSON.stringify({ motivo }) }),
     restorePatient: (id) => call("/patients/" + id + "/restore", { method: "POST", body: "{}" }),
-    saveRecord: (patientId, kind, payload) => call("/patients/" + patientId + "/records", { method: "POST", body: JSON.stringify({ kind, payload }) }),
+    saveRecord: (patientId, kind, payload, recordId) => call("/patients/" + patientId + "/records", { method: "POST", body: JSON.stringify({ kind, payload, recordId: recordId || null, record_id: recordId || null }) }),
     audit: () => call("/audit"),
-    requestDocument: (body) => call("/document-requests", { method: "POST", body: JSON.stringify(body) }),
+    requestDocument: (body) => call("/document-requests", { method: "POST", body: JSON.stringify({ ...body, patientId: body.patientId || body.patient_id, patient_id: body.patient_id || body.patientId, targetNome: body.targetNome || body.target_nome, target_nome: body.target_nome || body.targetNome }) }),
     shareDocument: (id, days) => call("/document-requests/" + id + "/share", { method: "POST", body: JSON.stringify({ days }) }),
     revokeShare: (id) => call("/shares/" + id + "/revoke", { method: "POST", body: "{}" }),
-    createQr: (patientId, minutes) => call("/qr", { method: "POST", body: JSON.stringify({ patientId, minutes }) }),
+    createQr: (patientId, minutes) => call("/qr", { method: "POST", body: JSON.stringify({ patientId, patient_id: patientId, minutes }) }),
     revokeQr: (id) => call("/qr/" + id + "/revoke", { method: "POST", body: "{}" })
   };
 })();

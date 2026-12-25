@@ -95,7 +95,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <button id="btnEntrar">ENTRAR</button>
     <p class="muted">ou</p>
     <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
-    <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica. Sem servidor configurado, abre em demonstração local com pacientes fictícios.</p>
+    <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, código 1234, pacientes fictícios.</p>
   </div>
 </section>
 
@@ -390,13 +390,43 @@ function statusDocumento(s){
 }
 function idade(nasc){if(!nasc)return"";const n=new Date(nasc),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))i--;return i+" anos"}
 
+/* API DO SERVIDOR DA CLÍNICA */
+const API=window.VitaLinkClinicaAPI;
+const usaApi=()=>!!(API&&API.configured&&API.configured());
+const MOTIVO_ROTULO={faleceu:"Faleceu",desistiu_do_tratamento:"Desistiu do tratamento",terminou:"Terminou",transferido_outro_medico_mais_especializado:"Transferido para outro médico mais especializado"};
+function pacienteDoServidor(sp){
+  const local=db.pacientes.find(x=>x.nome===sp.nome)||{};
+  return {...local,id:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
+    rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",
+    sangue:local.sangue||"",alergias:local.alergias||"",meds:local.meds||"",
+    resumoCurto:sp.resumo_curto||local.resumoCurto||"Resumo ainda não preenchido.",
+    resumoCompleto:sp.resumo_completo||local.resumoCompleto||"",
+    responsavel:local.responsavel||db.medico||"Dr. Exemplo",resumoVersoes:local.resumoVersoes||[],
+    circulo:local.circulo||[],diario:local.diario||[],relatos:local.relatos||[],exames:local.exames||[],
+    excluido:sp.archived_at?{motivo:MOTIVO_ROTULO[sp.archive_reason]||sp.archive_reason||"Terminou",data:sp.archived_at,por:"Médico"}:undefined};
+}
+async function carregarPacientesServidor(){
+  const data=await API.patients();
+  db.pacientes=(data.patients||[]).map(pacienteDoServidor);
+}
 /* LOGIN */
 let codigoSessao="";
-function entrar(nome){
+let timerOlhinho=null;
+function ocultarCodigo(){
+  const campo=$("codigo"),btn=$("btnMostrarCodigo");
+  if(timerOlhinho){clearTimeout(timerOlhinho);timerOlhinho=null}
+  campo.type="password";
+  btn.setAttribute("aria-pressed","false");
+  btn.setAttribute("aria-label","Mostrar código profissional");
+  btn.title="Mostrar código";
+}
+function entrar(nome,clinica){
+  ocultarCodigo();
   db.medico=nome||$("nomeCurto").value.trim()||"Dr. Exemplo";
   if($("codigo").value.trim())codigoSessao=$("codigo").value.trim();
   if($("lembrar").checked){try{localStorage.setItem("vitalink-clinica-medico",db.medico)}catch(e){}}
   $("medicoNome").textContent=db.medico;
+  if(clinica)db.clinica=clinica;
   $("clinicaNome").textContent=db.clinica;
   $("telaLogin").classList.add("oculto");
   $("areaMedico").classList.remove("oculto");
@@ -405,19 +435,41 @@ function entrar(nome){
 }
 $("btnMostrarCodigo").onclick=()=>{
   const campo=$("codigo"),btn=$("btnMostrarCodigo"),mostrar=campo.type==="password";
-  campo.type=mostrar?"text":"password";
-  btn.setAttribute("aria-pressed",String(mostrar));
-  btn.setAttribute("aria-label",mostrar?"Ocultar código profissional":"Mostrar código profissional");
-  btn.title=mostrar?"Ocultar código":"Mostrar código";
+  if(!mostrar){ocultarCodigo();campo.focus();return}
+  campo.type="text";
+  btn.setAttribute("aria-pressed","true");
+  btn.setAttribute("aria-label","Ocultar código profissional");
+  btn.title="Ocultar código";
+  if(timerOlhinho)clearTimeout(timerOlhinho);
+  timerOlhinho=setTimeout(ocultarCodigo,3000);
   campo.focus();
 };
-$("btnEntrar").onclick=()=>{
-  if(!$("nomeCurto").value.trim()||!$("codigo").value.trim()){alert("Informe nome curto e código profissional. No protótipo, qualquer código entra.");return}
+$("codigo").addEventListener("blur",e=>{
+  if(e.relatedTarget===$("btnMostrarCodigo"))return;
+  ocultarCodigo();
+});
+$("btnEntrar").onclick=async()=>{
+  const nome=$("nomeCurto").value.trim(),codigo=$("codigo").value.trim();
+  if(!nome||!codigo){alert("Informe nome curto e código profissional.");return}
+  if(usaApi()){
+    $("btnEntrar").disabled=true;$("btnEntrar").textContent="ENTRANDO...";
+    try{
+      const data=await API.login(nome,codigo);
+      db.medico=data.medico||nome;
+      await carregarPacientesServidor();
+      entrar(data.medico||nome,data.clinica);
+    }catch(e){alert(e.message||"Não foi possível entrar. Confira nome curto e código.");}
+    finally{$("btnEntrar").disabled=false;$("btnEntrar").textContent="ENTRAR";}
+    return;
+  }
   entrar();
 };
 $("btnQrLogin").onclick=()=>abrirQr("Entrar com QR Code","QR alternativo de entrada, não obrigatório. No protótipo é simulação: feche e entre com nome curto e código.",false);
-$("btnSair").onclick=()=>{try{localStorage.removeItem("vitalink-clinica-medico")}catch(e){}location.reload()};
-try{const lembrado=localStorage.getItem("vitalink-clinica-medico");if(lembrado)entrar(lembrado)}catch(e){}
+$("btnSair").onclick=()=>{try{localStorage.removeItem("vitalink-clinica-medico");if(API)API.logout()}catch(e){}location.reload()};
+(async()=>{try{const lembrado=localStorage.getItem("vitalink-clinica-medico");if(!lembrado)return;
+  if(usaApi()){db.medico=lembrado;await carregarPacientesServidor();entrar(lembrado);}
+  else entrar(lembrado);
+}catch(e){try{localStorage.removeItem("vitalink-clinica-medico");if(API)API.logout()}catch(_){}}})();
 
 /* PACIENTES */
 function mostrarPacientes(){
@@ -430,31 +482,47 @@ function mostrarPacientes(){
       <button type="button">Abrir prontuário</button>
       <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
     </div>`).join("")||'<p class="muted">Nenhum paciente encontrado.</p>';
-  document.querySelectorAll("[data-paciente]").forEach(el=>el.onclick=()=>abrirPaciente(+el.dataset.paciente));
-  document.querySelectorAll("[data-excluir-paciente]").forEach(b=>b.onclick=e=>{e.stopPropagation();pedirExcluirPaciente(+b.dataset.excluirPaciente)});
+  document.querySelectorAll("[data-paciente]").forEach(el=>el.onclick=()=>abrirPaciente(el.dataset.paciente));
+  document.querySelectorAll("[data-excluir-paciente]").forEach(b=>b.onclick=e=>{e.stopPropagation();pedirExcluirPaciente(b.dataset.excluirPaciente)});
   desenharExcluidos();
 }
 $("buscaPaciente").oninput=mostrarPacientes;
 $("btnNovoPaciente").onclick=()=>$("formNovoPaciente").classList.remove("oculto");
 $("btnCancelarPaciente").onclick=()=>$("formNovoPaciente").classList.add("oculto");
-$("btnSalvarPaciente").onclick=()=>{
+$("btnSalvarPaciente").onclick=async()=>{
   const nome=$("npNome").value.trim();if(!nome){alert("Informe o nome do paciente.");return}
+  if(usaApi()){
+    try{
+      const data=await API.createPatient({nome,nasc:$("npNasc").value});
+      await carregarPacientesServidor();
+      registrar("Cadastrou paciente","Novo paciente na clínica, guardado no servidor.",nome);
+      $("formNovoPaciente").classList.add("oculto");
+      abrirPaciente(data.patient.id);
+    }catch(e){alert(e.message||"Não foi possível cadastrar no servidor.");}
+    return;
+  }
   const p={id:Date.now(),nome,nasc:$("npNasc").value,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
     resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[]};
   p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");abrirPaciente(p.id);
 };
 let pacienteParaExcluir=null;
 function pedirExcluirPaciente(id){
-  pacienteParaExcluir=db.pacientes.find(p=>p.id===id);if(!pacienteParaExcluir)return;
+  pacienteParaExcluir=db.pacientes.find(p=>String(p.id)===String(id));if(!pacienteParaExcluir)return;
   $("excluirPacienteNome").textContent=pacienteParaExcluir.nome;
   $("motivoExclusao").value="Faleceu";$("confirmarExcluir").value="";
   $("erroExcluirPaciente").classList.add("oculto");
   $("modalExcluirPaciente").classList.add("aberto");
 }
-$("btnConfirmarExcluirPaciente").onclick=()=>{
+$("btnConfirmarExcluirPaciente").onclick=async()=>{
   if(!pacienteParaExcluir)return;
   if($("confirmarExcluir").value.trim().toLowerCase()!=="excluir"){$("erroExcluirPaciente").classList.remove("oculto");$("confirmarExcluir").focus();return}
   const motivo=$("motivoExclusao").value;
+  if(usaApi()){
+    try{await API.archivePatient(pacienteParaExcluir.id,motivo);await carregarPacientesServidor();}
+    catch(e){alert(e.message||"Não foi possível excluir no servidor.");return}
+    registrar("Excluiu paciente","Motivo: "+motivo+". Original guardado no servidor, nada apagado de verdade.",pacienteParaExcluir.nome);
+    $("modalExcluirPaciente").classList.remove("aberto");pacienteParaExcluir=null;pacienteAtual=null;mostrarPacientes();return;
+  }
   pacienteParaExcluir.excluido={motivo,data:new Date().toISOString(),por:db.medico||"Médico"};
   registrar("Excluiu paciente","Motivo: "+motivo+". Original guardado, nada apagado de verdade.",pacienteParaExcluir.nome);
   salvar();$("modalExcluirPaciente").classList.remove("aberto");pacienteParaExcluir=null;pacienteAtual=null;
@@ -469,8 +537,13 @@ function desenharExcluidos(){
       <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">Excluído em ${fmtData(p.excluido.data.slice(0,10))} · Motivo: ${esc(p.excluido.motivo)} · por ${esc(p.excluido.por||"Médico")}. Original guardado, nada apagado de verdade.</span></div>
       <button class="verde" data-restaurar-paciente="${p.id}">Restaurar</button>
     </div>`).join(""):'<p class="muted">Nenhum paciente excluído.</p>';
-  document.querySelectorAll("[data-restaurar-paciente]").forEach(b=>b.onclick=()=>{
-    const p=db.pacientes.find(x=>x.id===+b.dataset.restaurarPaciente);if(!p)return;
+  document.querySelectorAll("[data-restaurar-paciente]").forEach(b=>b.onclick=async()=>{
+    const p=db.pacientes.find(x=>String(x.id)===String(b.dataset.restaurarPaciente));if(!p)return;
+    if(usaApi()){
+      try{await API.restorePatient(p.id);await carregarPacientesServidor();}
+      catch(e){alert(e.message||"Não foi possível restaurar no servidor.");return}
+      registrar("Restaurou paciente","Paciente voltou para a lista do servidor.",p.nome);mostrarPacientes();return;
+    }
     delete p.excluido;registrar("Restaurou paciente","Paciente voltou para a lista.",p.nome);salvar();mostrarPacientes();
   });
 }
@@ -478,7 +551,7 @@ $("btnVerExcluidos").onclick=()=>{$("listaExcluidos").classList.toggle("oculto")
 
 /* DENTRO DO PACIENTE */
 function abrirPaciente(id){
-  pacienteAtual=db.pacientes.find(p=>p.id===id);if(!pacienteAtual)return;
+  pacienteAtual=db.pacientes.find(p=>String(p.id)===String(id));if(!pacienteAtual)return;
   $("telaPacientes").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPaciente").classList.remove("oculto");
   registrar("Abriu paciente","Abriu o prontuário.",pacienteAtual.nome);
   desenharPaciente();window.scrollTo(0,0);
