@@ -22,14 +22,22 @@ label{font-size:.78rem;font-weight:700;color:var(--azul);display:block;margin:0 
 .topo .quem{font-size:.85rem;color:var(--muted)}
 .topo .quem b{color:var(--azul);font-size:1rem}
 .topo .esp{flex:1}
-.menu{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;padding:10px 6px;background:#eaf2f7;border-bottom:1.5px solid var(--borda);position:sticky;top:67px;z-index:4;overflow-x:auto}
-.menu button{flex:1 0 auto;min-width:0}
-.menu-inferior{position:fixed;left:0;right:0;bottom:0;top:auto;border-bottom:none;border-top:1.5px solid var(--borda);z-index:6;box-shadow:0 -4px 14px rgba(11,58,99,.12)}
-#telaPaciente{padding-bottom:76px}
-#telaPaciente section.card{scroll-margin-top:190px}
-@media(max-width:760px){.menu{top:118px}.menu-inferior{top:auto}.menu button{padding:0 7px;font-size:.72rem}#telaPaciente section.card{scroll-margin-top:240px}}
-.menu button{background:#fff;color:var(--azul2)}
+/* Menu do paciente: um só. Computador: logo abaixo do nome. Celular: só fixo embaixo. */
+.paciente-topo{background:var(--fundo)}
+.paciente-topo .card{margin-bottom:0}
+.menu{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;max-width:980px;margin:10px auto 0;padding:10px 6px;background:#eaf2f7;border:1.5px solid var(--borda);border-radius:12px;position:sticky;top:77px;z-index:4}
+.menu button{flex:1 1 0;min-width:0;background:#fff;color:var(--azul2)}
 .menu button.ativo{background:linear-gradient(180deg,var(--azul3),var(--azul2));color:#fff}
+#telaPaciente section.card{scroll-margin-top:150px}
+@media(max-width:760px){
+.topo{position:static}
+.paciente-topo{position:sticky;top:0;z-index:5;padding-top:8px}
+.paciente-topo .card{margin-top:0}
+.menu{position:fixed;left:0;right:0;bottom:0;top:auto;max-width:none;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border:none;border-top:1.5px solid var(--borda);border-radius:0;z-index:6;box-shadow:0 -4px 14px rgba(11,58,99,.12)}
+.menu button{height:52px;padding:0 2px;font-size:.78rem;border-radius:10px}
+#telaPaciente{padding-bottom:92px}
+#telaPaciente section.card{scroll-margin-top:190px}
+}
 h1{color:var(--azul);font-size:1.35rem;margin:6px 0}
 h2{color:var(--azul);font-size:1.05rem;letter-spacing:.04em;margin:4px 0 10px}
 h3{color:var(--azul2);font-size:.95rem;margin:14px 0 8px}
@@ -142,13 +150,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
   <!-- DENTRO DO PACIENTE -->
   <main id="telaPaciente" class="oculto">
-    <nav class="menu" id="menuPaciente">
-      <button data-alvo="secInicio" class="ativo">INÍCIO</button>
-      <button data-alvo="secFicha">FICHA</button>
-      <button data-alvo="secDiario">DIÁRIO</button>
-      <button data-alvo="secRelato">RELATO</button>
-      <button data-alvo="secExames">EXAMES</button>
-    </nav>
+    <div class="paciente-topo">
     <div class="card">
       <div class="linha">
         <div><h1 id="pacNome"></h1><div class="muted" id="pacMeta"></div></div>
@@ -156,6 +158,14 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
         <div class="fixo"><button class="claro" id="btnQrPaciente">QR somente leitura</button></div>
         <div class="fixo"><button type="button" class="excluir" id="btnExcluirPaciente">Excluir paciente</button></div>
       </div>
+    </div>
+    <nav class="menu" id="menuPaciente" aria-label="Menu do paciente">
+      <button data-alvo="secInicio" class="ativo">INÍCIO</button>
+      <button data-alvo="secFicha">FICHA</button>
+      <button data-alvo="secDiario">DIÁRIO</button>
+      <button data-alvo="secRelato">RELATO</button>
+      <button data-alvo="secExames">EXAMES</button>
+    </nav>
     </div>
 
     <section class="card" id="secInicio">
@@ -249,13 +259,6 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="pastas" id="pastas"></div>
       <div id="pastaAberta" class="oculto"></div>
     </section>
-    <nav class="menu menu-inferior" id="menuPacienteInferior" aria-label="Menu do paciente">
-      <button data-alvo="secInicio" class="ativo">INÍCIO</button>
-      <button data-alvo="secFicha">FICHA</button>
-      <button data-alvo="secDiario">DIÁRIO</button>
-      <button data-alvo="secRelato">RELATO</button>
-      <button data-alvo="secExames">EXAMES</button>
-    </nav>
   </main>
 
   <!-- REGISTRO DE ACESSOS E AÇÕES -->
@@ -655,8 +658,8 @@ function abrirPaciente(id,opcoes={}){
 }
 $("btnVoltarPacientes").onclick=()=>mostrarPacientes({restaurarPosicao:true});
 $("btnExcluirPaciente").onclick=()=>{if(pacienteAtual)pedirExcluirPaciente(pacienteAtual.id)};
-document.querySelectorAll("#menuPaciente button,#menuPacienteInferior button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#menuPaciente button,#menuPacienteInferior button").forEach(x=>x.classList.toggle("ativo",x.dataset.alvo===b.dataset.alvo));
+document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#menuPaciente button").forEach(x=>x.classList.toggle("ativo",x.dataset.alvo===b.dataset.alvo));
   $(b.dataset.alvo).scrollIntoView({behavior:"smooth",block:"start"});
 });
 function desenharPaciente(){
