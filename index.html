@@ -22,7 +22,12 @@ label{font-size:.78rem;font-weight:700;color:var(--azul);display:block;margin:0 
 .topo .quem{font-size:.85rem;color:var(--muted)}
 .topo .quem b{color:var(--azul);font-size:1rem}
 .topo .esp{flex:1}
-.menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:#eaf2f7;border-bottom:1.5px solid var(--borda);position:sticky;top:67px;z-index:4}
+.menu{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;padding:10px 6px;background:#eaf2f7;border-bottom:1.5px solid var(--borda);position:sticky;top:67px;z-index:4;overflow-x:auto}
+.menu button{flex:1 0 auto;min-width:0}
+.menu-inferior{position:fixed;left:0;right:0;bottom:0;top:auto;border-bottom:none;border-top:1.5px solid var(--borda);z-index:6;box-shadow:0 -4px 14px rgba(11,58,99,.12)}
+#telaPaciente{padding-bottom:76px}
+#telaPaciente section.card{scroll-margin-top:190px}
+@media(max-width:760px){.menu{top:118px}.menu-inferior{top:auto}.menu button{padding:0 7px;font-size:.72rem}#telaPaciente section.card{scroll-margin-top:240px}}
 .menu button{background:#fff;color:var(--azul2)}
 .menu button.ativo{background:linear-gradient(180deg,var(--azul3),var(--azul2));color:#fff}
 h1{color:var(--azul);font-size:1.35rem;margin:6px 0}
@@ -244,6 +249,13 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="pastas" id="pastas"></div>
       <div id="pastaAberta" class="oculto"></div>
     </section>
+    <nav class="menu menu-inferior" id="menuPacienteInferior" aria-label="Menu do paciente">
+      <button data-alvo="secInicio" class="ativo">INÍCIO</button>
+      <button data-alvo="secFicha">FICHA</button>
+      <button data-alvo="secDiario">DIÁRIO</button>
+      <button data-alvo="secRelato">RELATO</button>
+      <button data-alvo="secExames">EXAMES</button>
+    </nav>
   </main>
 
   <!-- REGISTRO DE ACESSOS E AÇÕES -->
@@ -395,15 +407,31 @@ function idade(nasc){if(!nasc)return"";const n=new Date(nasc),h=new Date();let i
 const API=window.VitaLinkClinicaAPI;
 const usaApi=()=>!!(API&&API.configured&&API.configured());
 const MOTIVO_ROTULO={faleceu:"Faleceu",desistiu_do_tratamento:"Desistiu do tratamento",terminou:"Terminou",transferido_outro_medico_mais_especializado:"Transferido para outro médico mais especializado"};
+function nomeBase(n){return String(n||"").replace(/\s*\(fict[ií]ci[oa]\)\s*$/i,"").trim().toLowerCase()}
+function conteudoDemonstracao(nome){
+  return{
+    tel:"(19) 90000-0000",rua:"Rua de Demonstração",numero:"100",sangue:"Não informado",alergias:"Nenhuma conhecida",meds:"Nenhum informado",
+    resumoCurto:"Paciente fictício de demonstração, em acompanhamento na clínica.",
+    resumoCompleto:"Paciente fictício criado só para demonstrar o VitaLink para clínica, com INÍCIO, FICHA, DIÁRIO, RELATO e EXAMES. Nenhum dado real.",
+    circulo:[{area:"Clínico geral",medico:"Dr. Exemplo"},{area:"Cardiologia",medico:"Dra. Exemplo Coração"}],
+    diario:[{id:1,patologia:"Outras",titulo:"Anotação de demonstração",data:"2026-12-20",texto:"Registro fictício de demonstração no diário do paciente."}],
+    relatos:[{id:1,data:"2026-12-10",titulo:"Primeira consulta",texto:"Consulta fictícia de demonstração. O relato fica organizado por data, com edição e versões anteriores guardadas.",versoes:[]}],
+    exames:[{id:1,titulo:"Eletrocardiograma",tipo:"Eletrocardiograma",data:"2026-12-01",medico:"Dra. Exemplo Coração",itens:[{nome:"Traçado do eletrocardiograma",img:exameImg("Eletrocardiograma",["Paciente fictício","Demonstração"])},{nome:"Laudo (PDF original)",img:exameImg("Laudo do eletrocardiograma",["Laudo inteiro, sem recorte — demonstração"])}]}]
+  };
+}
 function pacienteDoServidor(sp){
-  const local=db.pacientes.find(x=>x.nome===sp.nome)||{};
+  const achado=db.pacientes.find(x=>nomeBase(x.nome)===nomeBase(sp.nome));
+  const local=achado||conteudoDemonstracao(sp.nome);
   return {...local,id:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
     rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",
-    sangue:local.sangue||"",alergias:local.alergias||"",meds:local.meds||"",
+    sangue:local.sangue||"Não informado",alergias:local.alergias||"Nenhuma conhecida",meds:local.meds||"Nenhum informado",
     resumoCurto:sp.resumo_curto||local.resumoCurto||"Resumo ainda não preenchido.",
     resumoCompleto:sp.resumo_completo||local.resumoCompleto||"",
     responsavel:local.responsavel||db.medico||"Dr. Exemplo",resumoVersoes:local.resumoVersoes||[],
-    circulo:local.circulo||[],diario:local.diario||[],relatos:local.relatos||[],exames:local.exames||[],
+    circulo:(local.circulo&&local.circulo.length)?local.circulo:conteudoDemonstracao(sp.nome).circulo,
+    diario:(local.diario&&local.diario.length)?local.diario:conteudoDemonstracao(sp.nome).diario,
+    relatos:(local.relatos&&local.relatos.length)?local.relatos:conteudoDemonstracao(sp.nome).relatos,
+    exames:(local.exames&&local.exames.length)?local.exames:conteudoDemonstracao(sp.nome).exames,
     excluido:sp.archived_at?{motivo:MOTIVO_ROTULO[sp.archive_reason]||sp.archive_reason||"Terminou",data:sp.archived_at,por:"Médico"}:undefined};
 }
 async function carregarPacientesServidor(){
@@ -627,8 +655,8 @@ function abrirPaciente(id,opcoes={}){
 }
 $("btnVoltarPacientes").onclick=()=>mostrarPacientes({restaurarPosicao:true});
 $("btnExcluirPaciente").onclick=()=>{if(pacienteAtual)pedirExcluirPaciente(pacienteAtual.id)};
-document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#menuPaciente button").forEach(x=>x.classList.remove("ativo"));b.classList.add("ativo");
+document.querySelectorAll("#menuPaciente button,#menuPacienteInferior button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#menuPaciente button,#menuPacienteInferior button").forEach(x=>x.classList.toggle("ativo",x.dataset.alvo===b.dataset.alvo));
   $(b.dataset.alvo).scrollIntoView({behavior:"smooth",block:"start"});
 });
 function desenharPaciente(){
