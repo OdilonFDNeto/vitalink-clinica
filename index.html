@@ -120,7 +120,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
     <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, código 1234, pacientes fictícios.</p>
     <div id="instalarApp" style="margin-top:14px;border-top:1.5px solid var(--borda);padding-top:14px">
-      <button type="button" class="verde oculto" id="btnInstalarApp" style="width:100%">Instalar aplicativo</button>
+      <button type="button" class="verde" id="btnInstalarApp" style="width:100%;height:38px;font-size:.95rem">Baixar aplicativo</button>
       <p class="muted" id="instalarTexto" style="text-align:left;margin:10px 0 0"><b>Para baixar como aplicativo:</b><br>Android (Chrome): toque nos três pontinhos ⋮ e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Computador (Chrome ou Edge): clique no ícone de instalar na barra de endereço, ou nos três pontinhos ⋯ e depois em <b>Instalar VitaLink Clínica</b>.<br>Ele entra com nome e ícone próprios, <b>VitaLink Clínica</b>, sem misturar com o outro VitaLink.</p>
     </div>
     <div id="compartilharDemo" style="margin-top:14px;border-top:1.5px solid var(--borda);padding-top:14px">
@@ -303,6 +303,24 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 </section>
 
 <!-- MODAIS -->
+<div class="modal" id="modalBaixarApp" role="dialog" aria-modal="true" aria-labelledby="baixarAppTitulo"><div class="caixa" style="max-width:520px;text-align:left">
+  <h3 id="baixarAppTitulo">Baixar o VitaLink Clínica</h3>
+  <p class="muted" id="baixarAppAviso">Se o navegador não abriu a janela de instalar, siga o passo a passo do seu aparelho:</p>
+  <h3>No celular Android, pelo Chrome</h3>
+  <ol style="line-height:1.6;margin:6px 0;padding-left:22px">
+    <li>Toque nos <b>três pontinhos ⋮</b>, no canto de cima do Chrome.</li>
+    <li>Toque em <b>Instalar aplicativo</b>. Se não aparecer essa opção, toque em <b>Adicionar à tela inicial</b>.</li>
+    <li>Confirme em <b>Instalar</b> ou <b>Adicionar</b>. O ícone <b>VitaLink Clínica</b> entra na tela do celular.</li>
+  </ol>
+  <h3>No computador, pelo Chrome ou Edge</h3>
+  <ol style="line-height:1.6;margin:6px 0;padding-left:22px">
+    <li>Clique no <b>ícone de instalar</b> na barra de endereço, do lado direito.</li>
+    <li>Se não aparecer o ícone, clique nos <b>três pontinhos ⋯</b> do navegador.</li>
+    <li>Clique em <b>Instalar VitaLink Clínica</b> e confirme em <b>Instalar</b>.</li>
+  </ol>
+  <p class="muted">Ele entra com nome e ícone próprios, <b>VitaLink Clínica</b>, sem misturar com o outro VitaLink.</p>
+  <div class="botoes"><button type="button" class="verde" id="btnFecharBaixarApp">Entendi, fechar</button></div>
+</div></div>
 <div class="modal" id="modalExcluirPaciente"><div class="caixa" style="max-width:520px">
   <h3>Excluir paciente</h3>
   <p class="muted" id="excluirPacienteNome"></p>
@@ -1127,24 +1145,42 @@ salvar();
   var promptInstalar=null;
   var btn=document.getElementById("btnInstalarApp");
   var texto=document.getElementById("instalarTexto");
+  var modal=document.getElementById("modalBaixarApp");
+  var aviso=document.getElementById("baixarAppAviso");
+  var btnFechar=document.getElementById("btnFecharBaixarApp");
   var instalado=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  if(instalado&&texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";
+  function marcarInstalado(){
+    instalado=true;
+    if(texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";
+    if(aviso)aviso.innerHTML="<b>O VitaLink Clínica já está instalado neste aparelho.</b> Para baixar em outro aparelho, siga o passo a passo:";
+  }
+  if(instalado)marcarInstalado();
+  function abrirPassoAPasso(){
+    if(modal)modal.classList.add("aberto");
+    if(btnFechar)btnFechar.focus();
+  }
+  function fecharPassoAPasso(){
+    if(modal)modal.classList.remove("aberto");
+    if(btn)btn.focus();
+  }
+  if(btnFechar)btnFechar.onclick=fecharPassoAPasso;
+  if(modal)modal.addEventListener("click",function(e){if(e.target===modal)fecharPassoAPasso();});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&modal&&modal.classList.contains("aberto"))fecharPassoAPasso();
+  });
   window.addEventListener("beforeinstallprompt",function(e){
     e.preventDefault();promptInstalar=e;
-    if(btn&&!instalado)btn.classList.remove("oculto");
   });
   if(btn)btn.onclick=function(){
-    if(!promptInstalar)return;
-    promptInstalar.prompt();
-    promptInstalar.userChoice.then(function(r){
-      if(r&&r.outcome==="accepted"){btn.classList.add("oculto");if(texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";}
-      promptInstalar=null;
-    });
+    if(!promptInstalar){abrirPassoAPasso();return;}
+    var prompt=promptInstalar;promptInstalar=null;
+    prompt.prompt();
+    prompt.userChoice.then(function(r){
+      if(r&&r.outcome==="accepted")marcarInstalado();
+      else abrirPassoAPasso();
+    }).catch(abrirPassoAPasso);
   };
-  window.addEventListener("appinstalled",function(){
-    if(btn)btn.classList.add("oculto");
-    if(texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";
-  });
+  window.addEventListener("appinstalled",marcarInstalado);
   if("serviceWorker" in navigator){
     var tinhaControle=!!navigator.serviceWorker.controller;
     var recarregou=false;
