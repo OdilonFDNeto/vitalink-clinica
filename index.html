@@ -120,6 +120,16 @@ button.olhinho[aria-pressed="true"] .risco{display:block}
 .selo.pendente{background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
 .selo.revisado{background:#eef7f2;color:#075f49;border-color:var(--verde)}
 .nota-rapida{border:1.5px solid var(--borda);border-radius:10px;padding:12px;margin:12px 0;background:#fbfdfd}
+.menu-secretaria{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.menu-secretaria button{flex:1 1 150px}
+.contadores-secretaria{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.contador-secretaria{border:1.5px solid var(--borda);border-radius:10px;padding:10px;background:#fbfdfd;text-align:center}
+.contador-secretaria b{display:block;color:var(--azul);font-size:1.25rem}
+.status-chegada{display:inline-block;border-radius:20px;padding:2px 9px;font-size:.72rem;font-weight:700;border:1.5px solid var(--azul3);background:#eaf2f7;color:var(--azul)}
+.status-chegada.em-atendimento{background:#fff4d6;border-color:#d9a400;color:#6d5200}
+.status-chegada.atendido{background:#eef7f2;border-color:var(--verde);color:#075f49}
+.status-chegada.cancelado{background:#fff;border-color:var(--vermelho);color:var(--vermelho)}
+.aviso-exportacao{background:#fff8e1;border:1.5px solid #e3c86b;border-radius:10px;padding:10px 12px;font-size:.85rem;margin:10px 0}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
 td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
 </style>
@@ -223,6 +233,30 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
   </header>
   <main>
     <div class="card">
+      <h2>SECRETARIA</h2>
+      <p class="muted">Tela simples da chegada: nova ficha, localizar paciente já cadastrado e chegadas do dia. Somente dados administrativos, sem prontuário, exames, diário, relato ou registro de acessos.</p>
+      <nav class="menu-secretaria" aria-label="Funções da secretaria">
+        <button type="button" class="verde" id="btnSecNovaFicha">Nova ficha</button>
+        <button type="button" class="claro" id="btnSecLocalizar">Localizar paciente</button>
+        <button type="button" class="claro" id="btnSecChegadas">Chegadas do dia</button>
+      </nav>
+      <div class="contadores-secretaria" aria-label="Contadores do dia">
+        <div class="contador-secretaria"><b id="contChegadasHoje">0</b><span class="muted">chegadas hoje</span></div>
+        <div class="contador-secretaria"><b id="contAguardando">0</b><span class="muted">aguardando</span></div>
+        <div class="contador-secretaria"><b id="contEmAtendimento">0</b><span class="muted">em atendimento</span></div>
+        <div class="contador-secretaria"><b id="contAtendidos">0</b><span class="muted">atendidos</span></div>
+      </div>
+    </div>
+    <div class="card" id="cardLocalizarPaciente">
+      <h2>LOCALIZAR PACIENTE JÁ CADASTRADO</h2>
+      <p class="muted">Busque por nome, telefone ou identificador. Achou, registre a chegada sem digitar todos os dados de novo.</p>
+      <div class="linha">
+        <div><label for="secBuscaPaciente">Nome, telefone ou identificador</label><input id="secBuscaPaciente" placeholder="Ex.: Maria, 90000-0001 ou PAC-0001" autocomplete="off"></div>
+        <div class="fixo"><button type="button" class="verde" id="btnBuscarPacienteSecretaria">Localizar</button></div>
+      </div>
+      <div id="resultadoBuscaSecretaria"><p class="muted">Digite nome, telefone ou identificador para localizar.</p></div>
+    </div>
+    <div class="card" id="cardNovaFicha">
       <h2>FICHA DE ENTRADA DO PACIENTE</h2>
       <p class="muted">Cadastre somente os dados básicos de entrada. A ficha aparece integrada na lista do profissional. A secretaria não vê prontuário, exames, diário, relato nem registro de acessos.</p>
       <div class="linha">
@@ -236,6 +270,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="linha" style="margin-top:10px">
         <div><label for="secEnderecoCep">Endereço ou CEP</label><input id="secEnderecoCep" placeholder="Rua ou CEP 00000-000" autocomplete="street-address"></div>
         <div><label for="secNumero">Número</label><input id="secNumero" placeholder="Número ou S/N" autocomplete="off"></div>
+        <div><label for="secComplemento">Complemento (opcional)</label><input id="secComplemento" placeholder="Apto, bloco, fundos" autocomplete="off"></div>
       </div>
       <p class="muted" id="secCepStatus" aria-live="polite" style="margin:6px 0 0"></p>
       <div class="linha" style="margin-top:10px">
@@ -244,16 +279,35 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
         <div style="flex:0 0 90px"><label for="secUf">UF</label><input id="secUf" placeholder="UF" maxlength="2" autocomplete="off"></div>
       </div>
       <div class="linha" style="margin-top:10px">
-        <div><label for="secProfissaoPaciente">Profissão do paciente</label><input id="secProfissaoPaciente" placeholder="Ex.: eletricista, professora" autocomplete="off"></div>
+        <div><label for="secProfissaoPaciente">Profissão do paciente (opcional)</label><input id="secProfissaoPaciente" placeholder="Ex.: eletricista, professora" autocomplete="off"></div>
         <div><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <div><label for="secObservacaoAdministrativa">Observação somente administrativa (opcional)</label><textarea id="secObservacaoAdministrativa" rows="2" maxlength="240" placeholder="Ex.: chegou acompanhado, aguardando documento, retorno para entregar exame. Não escrever sintomas nem diagnóstico."></textarea><span class="muted">Máximo de 240 caracteres. Sem sintomas, diagnóstico ou informação clínica.</span></div>
+        <div style="flex:0 0 210px"><label for="secStatusChegada">Status da chegada</label>
+          <select id="secStatusChegada">
+            <option value="aguardando" selected>Aguardando</option>
+            <option value="em_atendimento">Em atendimento</option>
+            <option value="atendido">Atendido</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
       </div>
       <div class="botoes">
         <button type="button" class="verde" id="btnSalvarFichaEntrada">Salvar ficha de entrada</button>
         <button type="button" class="claro" id="btnLimparFichaEntrada">Limpar</button>
       </div>
       <p class="muted" id="statusFichaEntrada" aria-live="polite"></p>
-      <h3>CADASTROS FEITOS NESTA ENTRADA</h3>
-      <div id="listaCadastrosSecretaria"><p class="muted">Nenhum cadastro feito nesta entrada ainda.</p></div>
+    </div>
+    <div class="card" id="cardChegadasDia">
+      <h2>CHEGADAS DO DIA</h2>
+      <p class="muted">Hora da chegada automática, status e somente dados administrativos. A ficha individual pode ser exportada em Word (.doc) em cada chegada.</p>
+      <div class="aviso-exportacao"><b>Atenção ao exportar:</b> o arquivo sai da proteção do VitaLink. Exporta somente dados administrativos, sem prontuário, exames, diário ou relato. Guarde em local seguro e não envie para e-mail ou nuvem pessoal.</div>
+      <div class="botoes">
+        <button type="button" class="verde" id="btnExportarExcelSecretaria">Exportar Excel (CSV) do dia</button>
+      </div>
+      <p class="muted" id="statusExportacaoSecretaria" aria-live="polite"></p>
+      <div id="listaCadastrosSecretaria"><p class="muted">Nenhuma chegada registrada hoje ainda.</p></div>
     </div>
   </main>
 </section>
@@ -662,7 +716,58 @@ function evolucoesDoPaciente(p){
 function agora(){return new Date().toLocaleString("pt-BR")}
 let perfilAtual="profissional",profissaoAtual=db.profissao||"Médico — Clínico geral",secretariaAtual=db.secretaria||"";
 let cadastrosSecretariaSessao=[];
+let pacienteExistenteSecretaria=null;
 if(!Array.isArray(db.entradasSecretaria))db.entradasSecretaria=[];
+if(!Array.isArray(db.chegadasSecretaria))db.chegadasSecretaria=[];
+const STATUS_CHEGADA={aguardando:"Aguardando",em_atendimento:"Em atendimento",atendido:"Atendido",cancelado:"Cancelado"};
+function dataLocalISO(data=new Date()){
+  const d=data instanceof Date?data:new Date(data);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function horaLocalISO(iso){
+  const d=iso?new Date(iso):new Date();
+  return Number.isNaN(d.getTime())?"":d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+function proximoCodigoPaciente(){
+  const usados=[...(db.pacientes||[]),...(db.entradasSecretaria||[]),...(db.chegadasSecretaria||[])]
+    .map(x=>String(x.codigoPaciente||x.identificadorPaciente||""));
+  let maior=Number(db.proximoCodigoPaciente)||0;
+  usados.forEach(c=>{const m=c.match(/^PAC-(\d+)$/);if(m)maior=Math.max(maior,Number(m[1]))});
+  maior+=1;db.proximoCodigoPaciente=maior;
+  return "PAC-"+String(maior).padStart(4,"0");
+}
+function garantirIdentificadoresPacientes(){
+  const porPessoa=new Map();
+  const chave=x=>nomeBase(x.nome)+"|"+(x.nasc||"");
+  [...(db.pacientes||[]),...(db.entradasSecretaria||[])].forEach(x=>{
+    if(x.codigoPaciente)porPessoa.set(chave(x),x.codigoPaciente);
+  });
+  [...(db.pacientes||[]),...(db.entradasSecretaria||[])].forEach(x=>{
+    if(!x.codigoPaciente)x.codigoPaciente=porPessoa.get(chave(x))||proximoCodigoPaciente();
+    x.identificadorPaciente=x.codigoPaciente;
+    porPessoa.set(chave(x),x.codigoPaciente);
+  });
+  (db.chegadasSecretaria||[]).forEach(c=>{
+    if(!c.codigoPaciente)c.codigoPaciente=porPessoa.get(chave(c))||proximoCodigoPaciente();
+    c.identificadorPaciente=c.codigoPaciente;
+  });
+}
+function chegadasDeHoje(){
+  const dia=dataLocalISO();
+  return (db.chegadasSecretaria||[]).filter(c=>(c.dataChegada||dataLocalISO(c.chegadaEmISO||c.cadastradoEmISO||Date.now()))===dia)
+    .sort((a,b)=>String(a.chegadaEmISO||"").localeCompare(String(b.chegadaEmISO||"")));
+}
+function migrarChegadasSecretaria(){
+  garantirIdentificadoresPacientes();
+  (db.entradasSecretaria||[]).forEach(entrada=>{
+    if(entrada.excluido)return;
+    const iso=entrada.chegadaEmISO||entrada.cadastradoEmISO;
+    if(!iso||dataLocalISO(iso)!==dataLocalISO())return;
+    const existe=(db.chegadasSecretaria||[]).some(c=>String(c.entradaId||"")===String(entrada.id)||
+      (c.codigoPaciente===entrada.codigoPaciente&&c.chegadaEmISO===iso));
+    if(!existe)db.chegadasSecretaria.push(criarChegadaSecretaria(entrada,{id:"chegada-"+entrada.id,entradaId:entrada.id,chegadaEmISO:iso,origem:"nova_ficha",semRegistrar:true}));
+  });
+}
 /* Aba Secretaria: começa desativada; só o médico logado liga/desliga e a escolha fica guardada. */
 if(typeof db.abaSecretariaAtiva!=="boolean")db.abaSecretariaAtiva=false;
 function abaSecretariaAtiva(){return db.abaSecretariaAtiva===true}
@@ -771,6 +876,8 @@ function pacienteDoServidor(sp){
 function pacienteDaFichaEntrada(entrada){
   return garantirCamposClinicos({
     id:entrada.id,nome:entrada.nome,nasc:entrada.nasc||"",tel:entrada.tel||"",rua:entrada.rua||"",numero:entrada.numero||"S/N",
+    complemento:entrada.complemento||"",acompanhante:entrada.acompanhante||"",profissionalProcurado:entrada.profissionalProcurado||"",
+    observacaoAdministrativa:entrada.observacaoAdministrativa||"",codigoPaciente:entrada.codigoPaciente||"",identificadorPaciente:entrada.codigoPaciente||"",
     bairro:entrada.bairro||"",cidade:entrada.cidade||"",uf:entrada.uf||"",cep:entrada.cep||"",profissaoPaciente:entrada.profissaoPaciente||"",
     sangue:"Não informado",alergias:"Não informado",meds:"Não informado",
     resumoCurto:"Ficha de entrada feita pela secretaria. Prontuário aguardando o profissional.",
@@ -784,16 +891,24 @@ function pacienteDaFichaEntrada(entrada){
 }
 function mesclarEntradasSecretaria(){
   if(!Array.isArray(db.entradasSecretaria))db.entradasSecretaria=[];
+  garantirIdentificadoresPacientes();
   db.entradasSecretaria.forEach(entrada=>{
-    const existe=db.pacientes.some(p=>String(p.id)===String(entrada.id)||
+    const existente=db.pacientes.find(p=>String(p.id)===String(entrada.id)||
       (nomeBase(p.nome)===nomeBase(entrada.nome)&&(p.nasc||"")===(entrada.nasc||"")));
-    if(!existe)db.pacientes.push(pacienteDaFichaEntrada(entrada));
+    if(!existente)db.pacientes.push(pacienteDaFichaEntrada(entrada));
+    else{
+      existente.codigoPaciente=existente.codigoPaciente||entrada.codigoPaciente;
+      existente.identificadorPaciente=existente.codigoPaciente;
+      if(!existente.fichaEntrada&&String(existente.id)===String(entrada.id))existente.fichaEntrada=entrada;
+    }
   });
+  garantirIdentificadoresPacientes();
 }
 async function carregarPacientesServidor(){
   const data=await API.patients();
   db.pacientes=(data.patients||[]).map(pacienteDoServidor);
   mesclarEntradasSecretaria();
+  migrarChegadasSecretaria();
 }
 
 /* NAVEGAÇÃO: voltar claro, restaurando onde estava */
@@ -917,13 +1032,220 @@ function entrar(nome,clinica,profissao){
   registrar("Entrou no aplicativo","Acesso do profissional da saúde. Profissão: "+profissaoAtual+".","",{somenteLocal:usaApi()});
   mostrarPacientes();salvar();reiniciarInatividade();
 }
+function dadosAdministrativosPaciente(origem){
+  const entrada=origem&&origem.fichaEntrada?origem.fichaEntrada:{};
+  const base={...entrada,...origem};
+  return{
+    pacienteId:origem&&origem.id!=null?origem.id:"",
+    entradaId:entrada.id||((origem&&String(origem.id||"").startsWith("entrada-"))?origem.id:""),
+    codigoPaciente:base.codigoPaciente||base.identificadorPaciente||"",
+    identificadorPaciente:base.codigoPaciente||base.identificadorPaciente||"",
+    nome:base.nome||"",nasc:base.nasc||"",tel:base.tel||"",acompanhante:base.acompanhante||"",
+    rua:base.rua||"",numero:base.numero||"S/N",complemento:base.complemento||"",cep:base.cep||"",
+    bairro:base.bairro||"",cidade:base.cidade||"",uf:base.uf||"",
+    profissaoPaciente:base.profissaoPaciente||"",profissionalProcurado:base.profissionalProcurado||"",
+    observacaoAdministrativa:base.observacaoAdministrativa||""
+  };
+}
+function criarChegadaSecretaria(origem,opcoes={}){
+  const dados=dadosAdministrativosPaciente(origem);
+  const iso=opcoes.chegadaEmISO||new Date().toISOString();
+  return{
+    ...dados,
+    id:opcoes.id||("chegada-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),
+    entradaId:opcoes.entradaId||dados.entradaId||"",
+    profissionalProcurado:opcoes.profissionalProcurado!=null?opcoes.profissionalProcurado:dados.profissionalProcurado,
+    observacaoAdministrativa:String(opcoes.observacaoAdministrativa!=null?opcoes.observacaoAdministrativa:dados.observacaoAdministrativa||"").slice(0,240),
+    status:STATUS_CHEGADA[opcoes.status]?opcoes.status:"aguardando",
+    chegadaEmISO:iso,dataChegada:dataLocalISO(iso),horaChegada:horaLocalISO(iso),
+    cadastradoPor:opcoes.cadastradoPor||secretariaAtual||"Secretaria",
+    cadastradoEm:opcoes.cadastradoEm||new Date(iso).toLocaleString("pt-BR"),
+    origem:opcoes.origem||"nova_ficha"
+  };
+}
+function chegadaAtivaHoje(codigoPaciente){
+  return chegadasDeHoje().find(c=>c.codigoPaciente===codigoPaciente&&["aguardando","em_atendimento"].includes(c.status));
+}
+function registrarChegadaSecretaria(origem,opcoes={}){
+  garantirIdentificadoresPacientes();
+  const dados=dadosAdministrativosPaciente(origem);
+  if(!dados.codigoPaciente){
+    dados.codigoPaciente=proximoCodigoPaciente();dados.identificadorPaciente=dados.codigoPaciente;
+    if(origem)origem.codigoPaciente=dados.codigoPaciente;
+  }
+  const ativa=chegadaAtivaHoje(dados.codigoPaciente);
+  if(ativa&&!opcoes.permitirDuplicada){
+    alert(dados.nome+" já está nas chegadas de hoje às "+ativa.horaChegada+", status "+STATUS_CHEGADA[ativa.status]+".");
+    return null;
+  }
+  const chegada=criarChegadaSecretaria({...origem,...dados},opcoes);
+  db.chegadasSecretaria.push(chegada);
+  cadastrosSecretariaSessao.unshift(chegada);
+  registrar("Registrou chegada","Secretaria registrou chegada somente com dados administrativos. Identificador "+chegada.codigoPaciente+", status "+STATUS_CHEGADA[chegada.status]+", hora "+chegada.horaChegada+".",chegada.nome,{somenteLocal:true});
+  salvar();desenharCadastrosSecretaria();
+  return chegada;
+}
+function atualizarContadoresSecretaria(){
+  const lista=chegadasDeHoje();
+  const contar=status=>lista.filter(c=>c.status===status).length;
+  if($("contChegadasHoje"))$("contChegadasHoje").textContent=lista.length;
+  if($("contAguardando"))$("contAguardando").textContent=contar("aguardando");
+  if($("contEmAtendimento"))$("contEmAtendimento").textContent=contar("em_atendimento");
+  if($("contAtendidos"))$("contAtendidos").textContent=contar("atendido");
+}
 function desenharCadastrosSecretaria(){
-  $("listaCadastrosSecretaria").innerHTML=cadastrosSecretariaSessao.length
-    ?cadastrosSecretariaSessao.map(e=>`<div class="paciente" style="cursor:default">
-        <div class="avatar">${esc(e.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
-        <div style="flex:1"><b>${esc(e.nome)}</b><br><span class="muted">Nascimento: ${fmtData(e.nasc)}${e.tel?" · Telefone: "+esc(e.tel):""}${e.profissaoPaciente?" · Profissão: "+esc(e.profissaoPaciente):""}${e.bairro?" · Bairro: "+esc(e.bairro):""}<br>Ficha de entrada enviada para a lista do profissional.</span></div>
+  migrarChegadasSecretaria();
+  atualizarContadoresSecretaria();
+  const lista=chegadasDeHoje();
+  $("listaCadastrosSecretaria").innerHTML=lista.length
+    ?lista.map(c=>`<div class="paciente" style="cursor:default">
+        <div class="avatar">${esc(c.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+        <div style="flex:1"><b>${esc(c.nome)}</b> <span class="status-chegada ${esc(c.status.replace("_","-"))}">${esc(STATUS_CHEGADA[c.status]||c.status)}</span><br>
+        <span class="muted">${esc(c.codigoPaciente||"")} · Chegada hoje às ${esc(c.horaChegada||horaLocalISO(c.chegadaEmISO))} · Nascimento: ${fmtData(c.nasc)}${c.tel?" · Telefone: "+esc(c.tel):""}${c.profissaoPaciente?" · Profissão: "+esc(c.profissaoPaciente):""}${c.bairro?" · Bairro: "+esc(c.bairro):""}${c.profissionalProcurado?"<br>Profissional procurado: "+esc(c.profissionalProcurado):""}${c.observacaoAdministrativa?"<br>Observação administrativa: "+esc(c.observacaoAdministrativa):""}</span></div>
+        <label style="flex:0 0 170px">Status
+          <select data-status-chegada="${esc(c.id)}" aria-label="Status da chegada de ${esc(c.nome)}">
+            ${Object.entries(STATUS_CHEGADA).map(([valor,rotulo])=>`<option value="${valor}"${c.status===valor?" selected":""}>${rotulo}</option>`).join("")}
+          </select>
+        </label>
+        <button type="button" class="claro" data-exportar-word="${esc(c.id)}">Word (.doc)</button>
       </div>`).join("")
-    :'<p class="muted">Nenhum cadastro feito nesta entrada ainda.</p>';
+    :'<p class="muted">Nenhuma chegada registrada hoje ainda.</p>';
+  document.querySelectorAll("[data-status-chegada]").forEach(sel=>sel.onchange=()=>{
+    const chegada=db.chegadasSecretaria.find(c=>String(c.id)===String(sel.dataset.statusChegada));
+    if(!chegada||!STATUS_CHEGADA[sel.value])return;
+    const anterior=STATUS_CHEGADA[chegada.status]||chegada.status;
+    chegada.status=sel.value;chegada.statusAlteradoEmISO=new Date().toISOString();chegada.statusAlteradoPor=secretariaAtual;
+    registrar("Alterou status da chegada","Status administrativo alterado de "+anterior+" para "+STATUS_CHEGADA[chegada.status]+".",chegada.nome,{somenteLocal:true});
+    salvar();desenharCadastrosSecretaria();
+    $("statusFichaEntrada").textContent="Status de "+chegada.nome+" atualizado para "+STATUS_CHEGADA[chegada.status]+".";
+  });
+  document.querySelectorAll("[data-exportar-word]").forEach(btn=>btn.onclick=()=>exportarFichaWordSecretaria(btn.dataset.exportarWord));
+}
+function normalizarBuscaSecretaria(valor){
+  return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+}
+function pacientesAdministrativosSecretaria(){
+  garantirIdentificadoresPacientes();
+  const vistos=new Set(),lista=[];
+  [...(db.pacientes||[]),...(db.entradasSecretaria||[])].forEach(origem=>{
+    if(!origem||origem.excluido)return;
+    const dados=dadosAdministrativosPaciente(origem);
+    const chave=dados.codigoPaciente||(nomeBase(dados.nome)+"|"+dados.nasc);
+    if(vistos.has(chave))return;
+    vistos.add(chave);lista.push({...dados,_origem:origem});
+  });
+  return lista;
+}
+function buscarPacienteSecretaria(){
+  if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
+  const termo=normalizarBuscaSecretaria($("secBuscaPaciente").value);
+  const digitos=termo.replace(/\D/g,"");
+  if(!termo){
+    $("resultadoBuscaSecretaria").innerHTML='<p class="muted">Digite nome, telefone ou identificador para localizar.</p>';
+    return;
+  }
+  const achados=pacientesAdministrativosSecretaria().filter(p=>{
+    const nome=normalizarBuscaSecretaria(p.nome);
+    const codigo=normalizarBuscaSecretaria(p.codigoPaciente);
+    const tel=String(p.tel||"").replace(/\D/g,"");
+    return nome.includes(termo)||codigo.includes(termo)||(digitos.length>=4&&tel.includes(digitos));
+  }).slice(0,20);
+  $("resultadoBuscaSecretaria").innerHTML=achados.length
+    ?achados.map(p=>`<div class="paciente" style="cursor:default">
+        <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+        <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · Nascimento: ${fmtData(p.nasc)}${p.tel?" · Telefone: "+esc(p.tel):""}${p.bairro?" · Bairro: "+esc(p.bairro):""}${p.cidade?" · "+esc(p.cidade)+(p.uf?"/"+esc(p.uf):""):""}<br>Somente dados administrativos. Sem prontuário, exames, diário ou relato.</span></div>
+        <button type="button" class="verde" data-registrar-chegada="${esc(p.codigoPaciente)}">Registrar chegada</button>
+        <button type="button" class="claro" data-conferir-ficha="${esc(p.codigoPaciente)}">Conferir na ficha</button>
+      </div>`).join("")
+    :'<p class="muted">Nenhum paciente localizado. Confira nome, telefone ou identificador, ou faça uma nova ficha.</p>';
+  document.querySelectorAll("[data-registrar-chegada]").forEach(btn=>btn.onclick=()=>{
+    const achado=pacientesAdministrativosSecretaria().find(p=>p.codigoPaciente===btn.dataset.registrarChegada);
+    if(!achado)return;
+    const chegada=registrarChegadaSecretaria(achado._origem,{
+      origem:"localizado",
+      profissionalProcurado:$("secProfissionalProcurado").value.trim()||achado.profissionalProcurado||"",
+      observacaoAdministrativa:$("secObservacaoAdministrativa").value.trim(),
+      status:$("secStatusChegada").value
+    });
+    if(chegada){
+      $("statusFichaEntrada").textContent="Chegada de "+chegada.nome+" registrada às "+chegada.horaChegada+", sem repetir os dados.";
+      $("cardChegadasDia").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
+  document.querySelectorAll("[data-conferir-ficha]").forEach(btn=>btn.onclick=()=>{
+    const achado=pacientesAdministrativosSecretaria().find(p=>p.codigoPaciente===btn.dataset.conferirFicha);
+    if(achado)preencherFichaComPacienteExistente(achado);
+  });
+}
+function preencherFichaComPacienteExistente(p){
+  pacienteExistenteSecretaria=p;
+  $("secNome").value=p.nome||"";$("secNasc").value=p.nasc||"";$("secTel").value=p.tel||"";
+  $("secAcompanhante").value=p.acompanhante||"";
+  $("secEnderecoCep").value=p.rua||p.cep||"";$("secEnderecoCep").dataset.cep=String(p.cep||"").replace(/\D/g,"");
+  ultimoCepEntrada=$("secEnderecoCep").dataset.cep;
+  $("secNumero").value=p.numero==="S/N"?"":(p.numero||"");$("secComplemento").value=p.complemento||"";
+  $("secBairro").value=p.bairro||"";$("secCidade").value=p.cidade||"";$("secUf").value=p.uf||"";
+  $("secProfissaoPaciente").value=p.profissaoPaciente||"";
+  $("secProfissionalProcurado").value=p.profissionalProcurado||"";
+  $("secObservacaoAdministrativa").value="";
+  $("secStatusChegada").value="aguardando";
+  $("secCepStatus").textContent=p.codigoPaciente?"Paciente localizado: "+p.codigoPaciente+". Confira os dados e salve para registrar a chegada sem cadastrar de novo.":"";
+  $("statusFichaEntrada").textContent="Dados de "+p.nome+" colocados na ficha para conferir. Salvar registra a chegada, sem duplicar o paciente.";
+  $("cardNovaFicha").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function baixarArquivoSecretaria(nomeArquivo,conteudo,tipo){
+  const blob=new Blob([conteudo],{type:tipo});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=nomeArquivo;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function confirmarExportacaoSecretaria(tipo){
+  return confirm("Exportar "+tipo+" somente com dados administrativos?\n\nO arquivo sai da proteção do VitaLink. Guarde em local seguro e não envie para e-mail ou nuvem pessoal. A exportação ficará registrada com quem exportou, data e hora.");
+}
+function campoCsvSecretaria(valor){
+  return '"'+String(valor??"").replace(/"/g,'""')+'"';
+}
+function exportarExcelSecretaria(){
+  if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
+  const lista=chegadasDeHoje();
+  if(!lista.length){alert("Nenhuma chegada de hoje para exportar.");return}
+  if(!confirmarExportacaoSecretaria("Excel (CSV) do dia"))return;
+  const cabecalho=["Identificador","Nome","Data de nascimento","Telefone","Acompanhante ou responsável","Endereço","Número","Complemento","Bairro","Cidade","UF","CEP","Profissão do paciente","Profissional procurado","Data da chegada","Hora da chegada","Status","Observação administrativa","Registrado por"];
+  const linhas=lista.map(c=>[c.codigoPaciente,c.nome,fmtData(c.nasc),c.tel,c.acompanhante,c.rua,c.numero,c.complemento,c.bairro,c.cidade,c.uf,c.cep,c.profissaoPaciente,c.profissionalProcurado,fmtData(c.dataChegada),c.horaChegada,STATUS_CHEGADA[c.status]||c.status,c.observacaoAdministrativa,c.cadastradoPor]);
+  const csv="\ufeff"+[cabecalho,...linhas].map(linha=>linha.map(campoCsvSecretaria).join(";")).join("\r\n");
+  const nomeArquivo="vitalink-chegadas-"+dataLocalISO()+".csv";
+  baixarArquivoSecretaria(nomeArquivo,csv,"text/csv;charset=utf-8");
+  registrar("Exportou Excel administrativo","Secretaria exportou Excel (CSV) das chegadas de "+fmtData(dataLocalISO())+", "+lista.length+" chegada(s), somente dados administrativos. Arquivo "+nomeArquivo+" saiu da proteção do VitaLink.","",{somenteLocal:true});
+  salvar();
+  $("statusExportacaoSecretaria").textContent="Excel (CSV) do dia exportado com "+lista.length+" chegada(s), somente dados administrativos. Exportação registrada.";
+}
+function exportarFichaWordSecretaria(chegadaId){
+  if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
+  const c=db.chegadasSecretaria.find(x=>String(x.id)===String(chegadaId));
+  if(!c)return;
+  if(!confirmarExportacaoSecretaria("Word (.doc) da ficha individual"))return;
+  const endereco=[c.rua?c.rua+(c.numero?", nº "+c.numero:", S/N"):"",c.complemento,c.bairro,c.cidade&&c.uf?c.cidade+"/"+c.uf:(c.cidade||c.uf),c.cep?"CEP "+c.cep:""].filter(Boolean).join(" · ");
+  const linhas=[
+    ["Identificador",c.codigoPaciente],["Nome",c.nome],["Data de nascimento",fmtData(c.nasc)],["Telefone",c.tel||"—"],
+    ["Acompanhante ou responsável",c.acompanhante||"—"],["Endereço",endereco||"—"],
+    ["Profissão do paciente",c.profissaoPaciente||"—"],["Profissional procurado",c.profissionalProcurado||"—"],
+    ["Chegada",fmtData(c.dataChegada)+" às "+c.horaChegada],["Status",STATUS_CHEGADA[c.status]||c.status],
+    ["Observação administrativa",c.observacaoAdministrativa||"—"],["Registrado por",c.cadastradoPor||"Secretaria"]
+  ];
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de entrada — ${esc(c.nome)}</title>
+<style>body{font-family:Arial,sans-serif;color:#16222b}h1{color:#0b3a63}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5e2ea;padding:8px;text-align:left}th{background:#eaf2f7;width:32%}.aviso{background:#fff8e1;border:1px solid #e3c86b;padding:10px}</style></head>
+<body><h1>VitaLink Clínica — Ficha de entrada</h1>
+<p><b>${esc(db.clinica||"Clínica")}</b><br>Gerado em ${esc(agora())} por ${esc(secretariaAtual||"Secretaria")}.</p>
+<table>${linhas.map(([rotulo,valor])=>`<tr><th>${esc(rotulo)}</th><td>${esc(valor||"—")}</td></tr>`).join("")}</table>
+<p class="aviso"><b>Atenção:</b> este arquivo saiu da proteção do VitaLink e contém somente dados administrativos de entrada, sem prontuário, exames, diário ou relato. Guarde em local seguro.</p>
+</body></html>`;
+  const nomeSeguro=normalizarBuscaSecretaria(c.nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"paciente";
+  const nomeArquivo="ficha-entrada-"+(c.codigoPaciente||"paciente").toLowerCase()+"-"+nomeSeguro+".doc";
+  baixarArquivoSecretaria(nomeArquivo,html,"application/msword;charset=utf-8");
+  registrar("Exportou Word administrativo","Secretaria exportou Word (.doc) da ficha individual de entrada, somente dados administrativos. Arquivo "+nomeArquivo+" saiu da proteção do VitaLink.",c.nome,{somenteLocal:true});
+  salvar();
+  $("statusExportacaoSecretaria").textContent="Word (.doc) da ficha de "+c.nome+" exportado, somente dados administrativos. Exportação registrada.";
 }
 function entrarSecretaria(nome){
   if(!abaSecretariaAtiva()){selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
@@ -987,34 +1309,77 @@ $("secEnderecoCep").addEventListener("input",()=>{
 });
 $("secEnderecoCep").addEventListener("blur",buscarCepEntrada);
 function limparFichaEntrada(){
-  ["secNome","secNasc","secTel","secAcompanhante","secEnderecoCep","secNumero","secBairro","secCidade","secUf","secProfissaoPaciente","secProfissionalProcurado"].forEach(id=>$(id).value="");
+  ["secNome","secNasc","secTel","secAcompanhante","secEnderecoCep","secNumero","secComplemento","secBairro","secCidade","secUf","secProfissaoPaciente","secProfissionalProcurado","secObservacaoAdministrativa"].forEach(id=>$(id).value="");
+  $("secStatusChegada").value="aguardando";
+  pacienteExistenteSecretaria=null;
   $("secEnderecoCep").dataset.cep="";ultimoCepEntrada="";$("secCepStatus").textContent="";
 }
 $("btnLimparFichaEntrada").onclick=()=>{limparFichaEntrada();$("statusFichaEntrada").textContent="";$("secNome").focus()};
+$("btnSecNovaFicha").onclick=()=>{limparFichaEntrada();$("statusFichaEntrada").textContent="";$("cardNovaFicha").scrollIntoView({behavior:"smooth",block:"start"});$("secNome").focus({preventScroll:true})};
+$("btnSecLocalizar").onclick=()=>{$("cardLocalizarPaciente").scrollIntoView({behavior:"smooth",block:"start"});$("secBuscaPaciente").focus({preventScroll:true})};
+$("btnSecChegadas").onclick=()=>{desenharCadastrosSecretaria();$("cardChegadasDia").scrollIntoView({behavior:"smooth",block:"start"})};
+$("btnBuscarPacienteSecretaria").onclick=buscarPacienteSecretaria;
+$("secBuscaPaciente").addEventListener("input",buscarPacienteSecretaria);
+$("secBuscaPaciente").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();buscarPacienteSecretaria()}});
+$("btnExportarExcelSecretaria").onclick=exportarExcelSecretaria;
 $("btnSalvarFichaEntrada").onclick=()=>{
   if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
   const nome=$("secNome").value.trim(),nasc=$("secNasc").value;
   if(!nome){alert("Informe o nome completo do paciente.");$("secNome").focus();return}
   if(!nasc){alert("Informe a data de nascimento do paciente.");$("secNasc").focus();return}
-  if(nasc>hoje()){alert("A data de nascimento não pode ser no futuro.");$("secNasc").focus();return}
-  const duplicado=db.entradasSecretaria.some(e=>nomeBase(e.nome)===nomeBase(nome)&&(e.nasc||"")===nasc&&!e.excluido)||
-    db.pacientes.some(p=>nomeBase(p.nome)===nomeBase(nome)&&(p.nasc||"")===nasc&&!p.excluido);
-  if(duplicado){alert("Este paciente já está cadastrado com o mesmo nome e data de nascimento.");return}
+  if(nasc>dataLocalISO()){alert("A data de nascimento não pode ser no futuro.");$("secNasc").focus();return}
   const cepDigitado=cepDoCampoEndereco();
-  const entrada={id:"entrada-"+Date.now(),nome,nasc,tel:$("secTel").value.trim(),
-    acompanhante:$("secAcompanhante").value.trim(),
+  const dadosFormulario={
+    nome,nasc,tel:$("secTel").value.trim(),acompanhante:$("secAcompanhante").value.trim(),
     rua:cepDigitado?"":$("secEnderecoCep").value.trim(),
     cep:formatarCep(cepDigitado||$("secEnderecoCep").dataset.cep||""),
+    numero:$("secNumero").value.trim()||"S/N",complemento:$("secComplemento").value.trim(),
     bairro:$("secBairro").value.trim(),cidade:$("secCidade").value.trim(),uf:$("secUf").value.trim().toUpperCase(),
     profissaoPaciente:$("secProfissaoPaciente").value.trim(),
-    numero:$("secNumero").value.trim()||"S/N",profissionalProcurado:$("secProfissionalProcurado").value.trim(),
-    cadastradoPor:secretariaAtual,cadastradoEm:agora(),cadastradoEmISO:new Date().toISOString()};
+    profissionalProcurado:$("secProfissionalProcurado").value.trim(),
+    observacaoAdministrativa:$("secObservacaoAdministrativa").value.trim().slice(0,240)
+  };
+  const status=$("secStatusChegada").value;
+  garantirIdentificadoresPacientes();
+  let existente=pacienteExistenteSecretaria;
+  if(!existente){
+    existente=pacientesAdministrativosSecretaria().find(p=>nomeBase(p.nome)===nomeBase(nome)&&(p.nasc||"")===nasc);
+  }
+  if(existente){
+    const origem=existente._origem||existente;
+    const codigo=existente.codigoPaciente||origem.codigoPaciente||proximoCodigoPaciente();
+    Object.assign(origem,{...dadosFormulario,codigoPaciente:codigo,identificadorPaciente:codigo});
+    const entradaLigada=db.entradasSecretaria.find(e=>String(e.id)===String(existente.entradaId||"")||e.codigoPaciente===codigo);
+    if(entradaLigada)Object.assign(entradaLigada,{...dadosFormulario,codigoPaciente:codigo,identificadorPaciente:codigo});
+    mesclarEntradasSecretaria();
+    const chegada=registrarChegadaSecretaria(origem,{
+      origem:"localizado",status,
+      profissionalProcurado:dadosFormulario.profissionalProcurado,
+      observacaoAdministrativa:dadosFormulario.observacaoAdministrativa
+    });
+    if(!chegada)return;
+    registrar("Atualizou dados administrativos","Secretaria conferiu somente dados administrativos de paciente já cadastrado, sem repetir cadastro e sem ver prontuário.",nome,{somenteLocal:true});
+    salvar();limparFichaEntrada();desenharCadastrosSecretaria();
+    $("statusFichaEntrada").textContent="Paciente já cadastrado localizado ("+codigo+"). Chegada de "+nome+" registrada às "+chegada.horaChegada+", sem duplicar.";
+    $("secNome").focus();
+    return;
+  }
+  const agoraISO=new Date().toISOString();
+  const entrada={id:"entrada-"+Date.now(),...dadosFormulario,
+    codigoPaciente:proximoCodigoPaciente(),
+    statusChegada:status,chegadaEmISO:agoraISO,
+    cadastradoPor:secretariaAtual,cadastradoEm:agora(),cadastradoEmISO:agoraISO};
+  entrada.identificadorPaciente=entrada.codigoPaciente;
   db.entradasSecretaria.push(entrada);
   mesclarEntradasSecretaria();
-  cadastrosSecretariaSessao.unshift(entrada);
-  registrar("Cadastrou ficha de entrada","Secretaria cadastrou somente dados básicos de entrada; ficha integrada à lista do profissional.",nome,{somenteLocal:true});
+  registrar("Cadastrou ficha de entrada","Secretaria cadastrou somente dados básicos de entrada, identificador "+entrada.codigoPaciente+"; ficha integrada à lista do profissional.",nome,{somenteLocal:true});
+  const chegada=registrarChegadaSecretaria(entrada,{
+    origem:"nova_ficha",status,entradaId:entrada.id,chegadaEmISO:agoraISO,
+    profissionalProcurado:dadosFormulario.profissionalProcurado,
+    observacaoAdministrativa:dadosFormulario.observacaoAdministrativa
+  });
   salvar();desenharCadastrosSecretaria();limparFichaEntrada();
-  $("statusFichaEntrada").textContent="Ficha de entrada de "+nome+" salva e enviada para a lista do profissional.";
+  $("statusFichaEntrada").textContent="Ficha de entrada de "+nome+" salva ("+entrada.codigoPaciente+") e enviada para a lista do profissional. Chegada registrada às "+(chegada?chegada.horaChegada:horaLocalISO(agoraISO))+".";
   $("secNome").focus();
 };
 $("btnMostrarCodigo").onclick=()=>{
@@ -1128,10 +1493,12 @@ function mostrarPacientes(opcoes={}){
   $("telaPaciente").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPacientes").classList.remove("oculto");
   if(opcoes.restaurarPosicao){$("buscaPaciente").value=posicaoLista.busca||"";$("listaExcluidos").classList.toggle("oculto",!posicaoLista.excluidosAberto)}
   const busca=$("buscaPaciente").value.trim().toLowerCase();
-  $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&p.nome.toLowerCase().includes(busca)).map(p=>`
+  garantirIdentificadoresPacientes();migrarChegadasSecretaria();
+  const chegadasHojePorCodigo=new Map(chegadasDeHoje().map(c=>[c.codigoPaciente,c]));
+  $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&(p.nome.toLowerCase().includes(busca)||String(p.codigoPaciente||"").toLowerCase().includes(busca))).map(p=>`
     <div class="paciente" tabindex="-1" data-paciente="${p.id}">
       <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
-      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.fichaEntrada?" · Ficha de entrada da secretaria":""}</span></div>
+      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · ${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.fichaEntrada?" · Ficha de entrada da secretaria":""}${chegadasHojePorCodigo.has(p.codigoPaciente)?" · Chegada hoje às "+esc(chegadasHojePorCodigo.get(p.codigoPaciente).horaChegada)+" · "+esc(STATUS_CHEGADA[chegadasHojePorCodigo.get(p.codigoPaciente).status]||""):""}</span></div>
       <button type="button">Abrir prontuário</button>
       <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
     </div>`).join("")||'<p class="muted">Nenhum paciente encontrado.</p>';
@@ -1162,6 +1529,7 @@ $("btnSalvarPaciente").onclick=async()=>{
   const p={id:Date.now(),nome,nasc:$("npNasc").value,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
     resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[],
     problemasAtivos:["Em acompanhamento — confirmar na consulta"],pendencias:[],notasClinicas:[],rascunhoNota:{texto:"",modelo:"consulta",quando:""}};
+  p.codigoPaciente=proximoCodigoPaciente();p.identificadorPaciente=p.codigoPaciente;
   p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");abrirPaciente(p.id);
 };
 let pacienteParaExcluir=null;
@@ -1367,13 +1735,16 @@ function desenharFicha(){
   const selo=entrada
     ?seloAutoria("secretaria",entrada.cadastradoEmISO?entrada.cadastradoEmISO.slice(0,10):"","assinado",entrada.cadastradoPor||"Secretaria")
     :seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente");
-  const enderecoCompleto=[p.rua?p.rua+(p.numero?", nº "+p.numero:", S/N"):"",p.bairro,p.cidade&&p.uf?p.cidade+"/"+p.uf:(p.cidade||p.uf),p.cep?"CEP "+p.cep:""].filter(Boolean).join(" · ")||"—";
+  const enderecoCompleto=[p.rua?p.rua+(p.numero?", nº "+p.numero:", S/N"):"",p.complemento||(entrada&&entrada.complemento),p.bairro,p.cidade&&p.uf?p.cidade+"/"+p.uf:(p.cidade||p.uf),p.cep?"CEP "+p.cep:""].filter(Boolean).join(" · ")||"—";
+  const chegadaHoje=chegadasDeHoje().find(c=>c.codigoPaciente===(p.codigoPaciente||(entrada&&entrada.codigoPaciente)));
   $("fichaLeitura").innerHTML=selo+`<table>
-   <tr><th>Nome</th><td>${esc(p.nome)}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
+   <tr><th>Nome</th><td>${esc(p.nome)}${p.codigoPaciente?" ("+esc(p.codigoPaciente)+")":""}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
    <tr><th>Data de nascimento</th><td>${p.nasc?fmtData(p.nasc):"—"}</td><th>Endereço</th><td>${esc(enderecoCompleto)}</td></tr>
    ${entrada?`<tr><th>Profissão do paciente</th><td>${esc(entrada.profissaoPaciente||p.profissaoPaciente||"—")}</td><th>Bairro</th><td>${esc(entrada.bairro||p.bairro||"—")}</td></tr>
    <tr><th>Acompanhante ou responsável</th><td>${esc(entrada.acompanhante||"—")}</td><th>Profissional procurado</th><td>${esc(entrada.profissionalProcurado||"—")}</td></tr>
-   <tr><th>Cadastrado pela secretaria</th><td colspan="3">${esc(entrada.cadastradoPor||"Secretaria")}${entrada.cadastradoEm?" · "+esc(entrada.cadastradoEm):""}</td></tr>`:""}
+   <tr><th>Cadastrado pela secretaria</th><td colspan="3">${esc(entrada.cadastradoPor||"Secretaria")}${entrada.cadastradoEm?" · "+esc(entrada.cadastradoEm):""}</td></tr>
+   ${entrada.observacaoAdministrativa?`<tr><th>Observação administrativa</th><td colspan="3">${esc(entrada.observacaoAdministrativa)}</td></tr>`:""}
+   ${chegadaHoje?`<tr><th>Chegada de hoje</th><td colspan="3">${esc(chegadaHoje.horaChegada)} · ${esc(STATUS_CHEGADA[chegadaHoje.status]||chegadaHoje.status)}${chegadaHoje.observacaoAdministrativa?" · "+esc(chegadaHoje.observacaoAdministrativa):""}</td></tr>`:""}`:""}
    <tr><th>Tipo sanguíneo</th><td>${esc(p.sangue||"—")}</td><th>Alergias</th><td>${esc(p.alergias||"—")}</td></tr>
    <tr><th>Medicamentos atuais</th><td colspan="3">${esc(p.meds||"—")}</td></tr></table>`;
 }
