@@ -64,6 +64,10 @@ button.olhinho{position:absolute;right:4px;top:50%;transform:translateY(-50%);wi
 button.olhinho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.olhinho .risco{display:none}
 button.olhinho[aria-pressed="true"] .risco{display:block}
+.abas-login{display:flex;gap:6px;margin:14px 0}
+.abas-login button{flex:1 1 0;min-width:0;background:#fff;color:var(--azul2)}
+.abas-login button.ativo{background:linear-gradient(180deg,var(--azul3),var(--azul2));color:#fff}
+.aviso-entrada{text-align:left;background:#eef7f2;border:1.5px solid var(--verde);border-radius:10px;padding:10px 12px;font-size:.85rem;margin:0 0 12px}
 .lembrar{display:flex;gap:8px;align-items:center;font-size:.85rem;margin:10px 0;text-align:left}
 .lembrar input{width:auto}
 #btnEntrar{width:100%;height:38px;font-size:.95rem;letter-spacing:.06em}
@@ -112,6 +116,7 @@ button.olhinho[aria-pressed="true"] .risco{display:block}
 .selo.paciente{background:#eef7f2;color:#075f49;border-color:var(--verde)}
 .selo.laboratorio{background:#eaf2f7;color:var(--azul);border-color:var(--azul3)}
 .selo.medico{background:#fff4d6;color:#6d5200;border-color:#d9a400}
+.selo.secretaria{background:#f1eafd;color:#4b2e83;border-color:#7c5cbf}
 .selo.pendente{background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
 .selo.revisado{background:#eef7f2;color:#075f49;border-color:var(--verde)}
 .nota-rapida{border:1.5px solid var(--borda);border-radius:10px;padding:12px;margin:12px 0;background:#fbfdfd}
@@ -126,15 +131,73 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
   <div class="login">
     <img src="logo-vitalink.png" alt="VitaLink &amp; Saúde Humana">
     <div class="slogan">Sua saúde organizada. Seu cuidado contínuo.</div>
-    <h1>Acesso do Médico</h1>
+    <h1 id="tituloAcesso">Acesso do Profissional da Saúde</h1>
+    <div class="abas-login" role="tablist" aria-label="Tipo de acesso">
+      <button type="button" id="abaProfissional" class="ativo" role="tab" aria-selected="true">Profissional da saúde</button>
+      <button type="button" id="abaSecretaria" class="oculto" role="tab" aria-selected="false" aria-hidden="true">Secretaria</button>
+    </div>
     <div class="campo"><label for="nomeCurto">Nome curto</label><input id="nomeCurto" placeholder="Ex.: Dr. Exemplo" autocomplete="username"></div>
-    <div class="campo"><label for="codigo">Código profissional</label><div class="campo-codigo"><input id="codigo" type="password" placeholder="Código da clínica" autocomplete="current-password"><button type="button" class="claro olhinho" id="btnMostrarCodigo" aria-label="Mostrar código profissional" aria-pressed="false" title="Mostrar código"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="4" y1="4" x2="20" y2="20"/></svg></button></div></div>
+    <div class="campo" id="campoProfissao"><label for="profissao">Profissão</label>
+      <select id="profissao" aria-label="Profissão do profissional da saúde">
+        <optgroup label="Médico">
+          <option selected>Médico — Clínico geral</option>
+          <option>Médico — Medicina de família e comunidade</option>
+          <option>Médico — Cardiologia</option>
+          <option>Médico — Otorrinolaringologia</option>
+          <option>Médico — Pediatria</option>
+          <option>Médico — Ginecologia e obstetrícia</option>
+          <option>Médico — Ortopedia e traumatologia</option>
+          <option>Médico — Neurologia</option>
+          <option>Médico — Neurocirurgia</option>
+          <option>Médico — Psiquiatria</option>
+          <option>Médico — Dermatologia</option>
+          <option>Médico — Oftalmologia</option>
+          <option>Médico — Urologia</option>
+          <option>Médico — Endocrinologia</option>
+          <option>Médico — Gastroenterologia</option>
+          <option>Médico — Pneumologia</option>
+          <option>Médico — Geriatria</option>
+          <option>Médico — Cirurgia geral</option>
+          <option>Médico — Anestesiologia</option>
+          <option>Médico — Radiologia e diagnóstico por imagem</option>
+          <option>Médico — Infectologia</option>
+          <option>Médico — Reumatologia</option>
+          <option>Médico — Nefrologia</option>
+          <option>Médico — Hematologia</option>
+          <option>Médico — Oncologia</option>
+          <option>Médico — Medicina do trabalho</option>
+          <option>Médico — Medicina esportiva</option>
+          <option>Médico — Outra especialidade</option>
+        </optgroup>
+        <optgroup label="Outros profissionais da saúde">
+          <option>Fisioterapeuta</option>
+          <option>Enfermeiro</option>
+          <option>Técnico de enfermagem</option>
+          <option>Psicólogo</option>
+          <option>Nutricionista</option>
+          <option>Fonoaudiólogo</option>
+          <option>Terapeuta ocupacional</option>
+          <option>Farmacêutico</option>
+          <option>Dentista — Odontologia</option>
+          <option>Biomédico</option>
+          <option>Educador físico</option>
+          <option>Assistente social</option>
+          <option>Técnico em radiologia</option>
+          <option>Podólogo</option>
+          <option>Acupunturista</option>
+          <option>Quiropraxista</option>
+          <option>Outro profissional da saúde</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="aviso-entrada oculto" id="avisoSecretaria"><b>Acesso só para ficha de entrada.</b><br>A secretaria cadastra nome, data de nascimento e dados básicos. Ela não vê prontuário, exames, diário, relato nem registro de acessos.</div>
+    <div class="campo"><label for="codigo" id="rotuloCodigo">Código profissional</label><div class="campo-codigo"><input id="codigo" type="password" placeholder="Código da clínica" autocomplete="current-password"><button type="button" class="claro olhinho" id="btnMostrarCodigo" aria-label="Mostrar código" aria-pressed="false" title="Mostrar código"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="4" y1="4" x2="20" y2="20"/></svg></button></div></div>
     <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar de mim neste aparelho</label>
     <button id="btnEntrar">ENTRAR</button>
     <div id="sessaoPreservada" class="oculto" style="margin-top:10px"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
-    <p class="muted">ou</p>
+    <p class="muted" id="ouQrLogin">ou</p>
     <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
-    <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, código 1234, pacientes fictícios.</p>
+    <p class="muted" id="textoDemoAcesso">QR Code é caminho alternativo, não obrigatório.<br>Acesso do profissional da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, escolha a profissão, código 1234, pacientes fictícios.</p>
     <div id="instalarApp" style="margin-top:14px;border-top:1.5px solid var(--borda);padding-top:14px">
       <button type="button" class="verde" id="btnInstalarApp" style="width:100%;height:38px;font-size:.95rem">Baixar aplicativo</button>
       <p class="muted" id="instalarTexto" style="text-align:left;margin:10px 0 0"><b>Para baixar como aplicativo:</b><br>Android (Chrome): toque nos três pontinhos ⋮ e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Computador (Chrome ou Edge): clique no ícone de instalar na barra de endereço, ou nos três pontinhos ⋯ e depois em <b>Instalar VitaLink Clínica</b>.<br>Ele entra com nome e ícone próprios, <b>VitaLink Clínica</b>, sem misturar com o outro VitaLink.</p>
@@ -149,13 +212,51 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
   </div>
 </section>
 
+<!-- ÁREA DA SECRETARIA: só ficha de entrada, sem prontuário -->
+<section id="areaSecretaria" class="oculto">
+  <header class="topo">
+    <img src="logo-vitalink.png" alt="VitaLink">
+    <div class="quem"><b id="secretariaNome">Secretaria</b><br><span>Secretaria — ficha de entrada</span><br><span id="clinicaNomeSecretaria">Clínica Exemplo (demonstração)</span></div>
+    <div class="esp"></div>
+    <button type="button" class="claro" id="btnVoltarInicialSecretaria">‹ Voltar para tela inicial</button>
+    <button type="button" class="sair" id="btnSairSecretaria">SAIR</button>
+  </header>
+  <main>
+    <div class="card">
+      <h2>FICHA DE ENTRADA DO PACIENTE</h2>
+      <p class="muted">Cadastre somente os dados básicos de entrada. A ficha aparece integrada na lista do profissional. A secretaria não vê prontuário, exames, diário, relato nem registro de acessos.</p>
+      <div class="linha">
+        <div><label for="secNome">Nome completo do paciente</label><input id="secNome" placeholder="Nome completo" autocomplete="off"></div>
+        <div><label for="secNasc">Data de nascimento</label><input id="secNasc" type="date"></div>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <div><label for="secTel">Telefone</label><input id="secTel" placeholder="Telefone do paciente" autocomplete="off"></div>
+        <div><label for="secAcompanhante">Acompanhante ou responsável</label><input id="secAcompanhante" placeholder="Se houver" autocomplete="off"></div>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <div><label for="secRua">Rua</label><input id="secRua" placeholder="Rua" autocomplete="off"></div>
+        <div><label for="secNumero">Número</label><input id="secNumero" placeholder="Número ou S/N" autocomplete="off"></div>
+      </div>
+      <div style="margin-top:10px"><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div>
+      <div class="botoes">
+        <button type="button" class="verde" id="btnSalvarFichaEntrada">Salvar ficha de entrada</button>
+        <button type="button" class="claro" id="btnLimparFichaEntrada">Limpar</button>
+      </div>
+      <p class="muted" id="statusFichaEntrada" aria-live="polite"></p>
+      <h3>CADASTROS FEITOS NESTA ENTRADA</h3>
+      <div id="listaCadastrosSecretaria"><p class="muted">Nenhum cadastro feito nesta entrada ainda.</p></div>
+    </div>
+  </main>
+</section>
+
 <!-- ÁREA DO MÉDICO -->
 <section id="areaMedico" class="oculto">
   <header class="topo">
     <img src="logo-vitalink.png" alt="VitaLink">
-    <div class="quem"><b id="medicoNome">Médico</b><br><span id="clinicaNome">Clínica Exemplo (demonstração)</span></div>
+    <div class="quem"><b id="medicoNome">Médico</b><br><span id="profissaoNome">Médico — Clínico geral</span><br><span id="clinicaNome">Clínica Exemplo (demonstração)</span></div>
     <div class="esp"></div>
     <span class="muted" id="inatividadeInfo"></span>
+    <button type="button" class="claro oculto" id="btnAbaSecretaria" aria-pressed="false" title="Somente o médico liga ou desliga a aba Secretaria no login. Desativada, a secretaria não entra.">Aba Secretaria: Desativada</button>
     <button class="claro" id="btnRegistro">Registro de acessos</button>
     <button class="claro" id="btnSolicitacoes">Solicitações entre médicos</button>
     <button class="sair" id="btnSair">SAIR</button>
@@ -528,7 +629,7 @@ function garantirCamposClinicos(p){
   return p;
 }
 db.pacientes.forEach(garantirCamposClinicos);
-const ROTULO_AUTORIA={paciente:"Registrado pelo paciente",laboratorio:"Documento do laboratório",medico:"Nota do médico"};
+const ROTULO_AUTORIA={paciente:"Registrado pelo paciente",laboratorio:"Documento do laboratório",medico:"Nota do médico",secretaria:"Ficha de entrada da secretaria"};
 function seloAutoria(autoria,data,estado,autor){
   const tipo=ROTULO_AUTORIA[autoria]?autoria:"medico";
   const partes=[ROTULO_AUTORIA[tipo]];
@@ -550,8 +651,48 @@ function evolucoesDoPaciente(p){
 }
 (db.solicitacoes||[]).forEach(x=>{if(x.status==="liberado"&&!x.validoAte)x.validoAte=new Date(Date.now()+7*864e5).toISOString()});
 function agora(){return new Date().toLocaleString("pt-BR")}
-function registrar(acao,detalhe,paciente){
-  db.auditoria.unshift({quando:agora(),quandoISO:new Date().toISOString(),medico:db.medico||"Médico",acao,paciente:paciente||"",detalhe:detalhe||""});
+let perfilAtual="profissional",profissaoAtual=db.profissao||"Médico — Clínico geral",secretariaAtual=db.secretaria||"";
+let cadastrosSecretariaSessao=[];
+if(!Array.isArray(db.entradasSecretaria))db.entradasSecretaria=[];
+/* Aba Secretaria: começa desativada; só o médico logado liga/desliga e a escolha fica guardada. */
+if(typeof db.abaSecretariaAtiva!=="boolean")db.abaSecretariaAtiva=false;
+function abaSecretariaAtiva(){return db.abaSecretariaAtiva===true}
+function ehMedicoAtual(){return /^Médico\b/.test(String(profissaoAtual||""))}
+function atualizarBotaoAbaSecretaria(){
+  const btn=$("btnAbaSecretaria");if(!btn)return;
+  const medicoLogado=perfilAtual==="profissional"&&ehMedicoAtual()&&!$("areaMedico").classList.contains("oculto");
+  btn.classList.toggle("oculto",!medicoLogado);
+  btn.textContent=abaSecretariaAtiva()?"Aba Secretaria: Ativada":"Aba Secretaria: Desativada";
+  btn.setAttribute("aria-pressed",String(abaSecretariaAtiva()));
+  btn.classList.toggle("verde",abaSecretariaAtiva());
+  btn.classList.toggle("claro",!abaSecretariaAtiva());
+}
+function aplicarAbaSecretaria(){
+  const aba=$("abaSecretaria");
+  if(aba){aba.classList.toggle("oculto",!abaSecretariaAtiva());aba.setAttribute("aria-hidden",String(!abaSecretariaAtiva()))}
+  atualizarBotaoAbaSecretaria();
+  if(!abaSecretariaAtiva()&&perfilAtual==="secretaria")selecionarPerfil("profissional");
+}
+function alternarAbaSecretaria(){
+  if(perfilAtual!=="profissional"||!ehMedicoAtual()||$("areaMedico").classList.contains("oculto"))return;
+  db.abaSecretariaAtiva=!abaSecretariaAtiva();
+  if(!db.abaSecretariaAtiva){
+    try{const acesso=JSON.parse(localStorage.getItem("vitalink-clinica-acesso")||"null");
+      if(acesso&&acesso.perfil==="secretaria")localStorage.removeItem("vitalink-clinica-acesso");}catch(e){}
+  }
+  salvar();aplicarAbaSecretaria();
+  registrar(db.abaSecretariaAtiva?"Ativou a aba Secretaria":"Desativou a aba Secretaria",
+    db.abaSecretariaAtiva?"O médico ativou a aba Secretaria no login, só para ficha de entrada na chegada."
+      :"O médico desativou a aba Secretaria no login; a secretaria não entra enquanto estiver desativada.");
+}
+function identidadeAtual(){
+  if(perfilAtual==="secretaria")return (secretariaAtual||"Secretaria")+" — Secretaria";
+  return (db.medico||"Profissional da saúde")+(profissaoAtual?" — "+profissaoAtual:"");
+}
+function registrar(acao,detalhe,paciente,opcoes={}){
+  db.auditoria.unshift({quando:agora(),quandoISO:new Date().toISOString(),medico:identidadeAtual(),perfil:perfilAtual,
+    profissao:perfilAtual==="secretaria"?"Secretaria":profissaoAtual,somenteLocal:!!opcoes.somenteLocal,
+    acao,paciente:paciente||"",detalhe:detalhe||""});
   salvar();
 }
 /* REGISTRO_PRAZOS_INICIO */
@@ -618,9 +759,31 @@ function pacienteDoServidor(sp){
     exames:(local.exames&&local.exames.length)?local.exames:conteudoDemonstracao(sp.nome).exames,
     excluido:sp.archived_at?{motivo:MOTIVO_ROTULO[sp.archive_reason]||sp.archive_reason||"Terminou",data:sp.archived_at,por:"Médico"}:undefined});
 }
+function pacienteDaFichaEntrada(entrada){
+  return garantirCamposClinicos({
+    id:entrada.id,nome:entrada.nome,nasc:entrada.nasc||"",tel:entrada.tel||"",rua:entrada.rua||"",numero:entrada.numero||"S/N",
+    sangue:"Não informado",alergias:"Não informado",meds:"Não informado",
+    resumoCurto:"Ficha de entrada feita pela secretaria. Prontuário aguardando o profissional.",
+    resumoCompleto:"Paciente cadastrado pela secretaria somente com dados básicos de entrada. O profissional completa a ficha e o prontuário na consulta.",
+    responsavel:"Dr. Exemplo",resumoVersoes:[],problemasAtivos:[],pendencias:["Completar ficha e avaliação do profissional"],
+    notasClinicas:[],rascunhoNota:{texto:"",modelo:"consulta",quando:""},
+    circulo:entrada.profissionalProcurado?[{area:"Profissional procurado",medico:entrada.profissionalProcurado}]:[],
+    diario:[],relatos:[],exames:[],fichaEntrada:entrada,
+    excluido:entrada.excluido||undefined
+  });
+}
+function mesclarEntradasSecretaria(){
+  if(!Array.isArray(db.entradasSecretaria))db.entradasSecretaria=[];
+  db.entradasSecretaria.forEach(entrada=>{
+    const existe=db.pacientes.some(p=>String(p.id)===String(entrada.id)||
+      (nomeBase(p.nome)===nomeBase(entrada.nome)&&(p.nasc||"")===(entrada.nasc||"")));
+    if(!existe)db.pacientes.push(pacienteDaFichaEntrada(entrada));
+  });
+}
 async function carregarPacientesServidor(){
   const data=await API.patients();
   db.pacientes=(data.patients||[]).map(pacienteDoServidor);
+  mesclarEntradasSecretaria();
 }
 
 /* NAVEGAÇÃO: voltar claro, restaurando onde estava */
@@ -629,6 +792,7 @@ let posicaoLista={scroll:0,busca:"",excluidosAberto:false,pacienteId:null};
 let origemRegistro=null,origemSolicitacoes=null,origemQr=null,posicaoExcluidos=0;
 function telaAtualNome(){
   if(!$("telaLogin").classList.contains("oculto"))return"inicial";
+  if(!$("areaSecretaria").classList.contains("oculto"))return"secretaria";
   if(!$("telaRegistro").classList.contains("oculto"))return"registro";
   if(!$("telaSolicitacoes").classList.contains("oculto"))return"solicitacoes";
   if(!$("telaPaciente").classList.contains("oculto"))return"paciente";
@@ -668,7 +832,7 @@ function ocultarCodigo(){
   if(timerOlhinho){clearTimeout(timerOlhinho);timerOlhinho=null}
   campo.type="password";
   btn.setAttribute("aria-pressed","false");
-  btn.setAttribute("aria-label","Mostrar código profissional");
+  btn.setAttribute("aria-label","Mostrar código");
   btn.title="Mostrar código";
 }
 function normalizarNomeCurto(valor){
@@ -679,27 +843,128 @@ function normalizarNomeCurto(valor){
     return minuscula.charAt(0).toLocaleUpperCase("pt-BR")+minuscula.slice(1);
   }).join(" ");
 }
-function entrar(nome,clinica){
+function selecionarPerfil(perfil){
+  perfilAtual=(perfil==="secretaria"&&abaSecretariaAtiva())?"secretaria":"profissional";
+  const secretaria=perfilAtual==="secretaria";
+  $("abaProfissional").classList.toggle("ativo",!secretaria);
+  $("abaSecretaria").classList.toggle("ativo",secretaria);
+  $("abaProfissional").setAttribute("aria-selected",String(!secretaria));
+  $("abaSecretaria").setAttribute("aria-selected",String(secretaria));
+  $("tituloAcesso").textContent=secretaria?"Acesso da Secretaria":"Acesso do Profissional da Saúde";
+  $("campoProfissao").classList.toggle("oculto",secretaria);
+  $("avisoSecretaria").classList.toggle("oculto",!secretaria);
+  $("rotuloCodigo").textContent=secretaria?"Código da secretaria":"Código profissional";
+  $("nomeCurto").placeholder=secretaria?"Ex.: Secretaria Exemplo":"Ex.: Dr. Exemplo";
+  $("ouQrLogin").classList.toggle("oculto",secretaria);
+  $("btnQrLogin").classList.toggle("oculto",secretaria);
+  $("textoDemoAcesso").innerHTML=secretaria
+    ?"Acesso só para ficha de entrada, integrado à lista do profissional.<br>Demonstração: Secretaria Exemplo, código 5678, pacientes fictícios."
+    :"QR Code é caminho alternativo, não obrigatório.<br>Acesso do profissional da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, escolha a profissão, código 1234, pacientes fictícios.";
+  if(secretaria&&secretariaAtual)$("nomeCurto").value=secretariaAtual;
+  if(!secretaria&&db.medico)$("nomeCurto").value=db.medico;
+  $("btnContinuarSessao").textContent=secretaria?"‹ Voltar para ficha de entrada":"‹ Voltar para lista de pacientes";
+  $("abaSecretaria").classList.toggle("oculto",!abaSecretariaAtiva());
+  $("abaSecretaria").setAttribute("aria-hidden",String(!abaSecretariaAtiva()));
+  atualizarBotaoAbaSecretaria();
+}
+$("abaProfissional").onclick=()=>selecionarPerfil("profissional");
+$("abaSecretaria").onclick=()=>selecionarPerfil("secretaria");
+$("btnAbaSecretaria").onclick=alternarAbaSecretaria;
+aplicarAbaSecretaria();
+function guardarLembrado(){
+  try{
+    if($("lembrar").checked){
+      localStorage.setItem("vitalink-clinica-acesso",JSON.stringify({perfil:perfilAtual,
+        nome:perfilAtual==="secretaria"?secretariaAtual:db.medico,profissao:profissaoAtual}));
+      if(perfilAtual==="profissional")localStorage.setItem("vitalink-clinica-medico",db.medico);
+      else localStorage.removeItem("vitalink-clinica-medico");
+    }else{
+      localStorage.removeItem("vitalink-clinica-acesso");
+      localStorage.removeItem("vitalink-clinica-medico");
+    }
+  }catch(e){}
+}
+function entrar(nome,clinica,profissao){
+  perfilAtual="profissional";
   ocultarCodigo();sessaoAtiva=true;$("sessaoPreservada").classList.add("oculto");
   db.medico=normalizarNomeCurto(nome||$("nomeCurto").value)||"Dr. Exemplo";
+  profissaoAtual=profissao||$("profissao").value||"Médico — Clínico geral";
+  db.profissao=profissaoAtual;
   $("nomeCurto").value=db.medico;
+  if([...$("profissao").options].some(o=>o.value===profissaoAtual||o.text===profissaoAtual))$("profissao").value=profissaoAtual;
   if($("codigo").value.trim())codigoSessao=$("codigo").value.trim();
-  if($("lembrar").checked){try{localStorage.setItem("vitalink-clinica-medico",db.medico)}catch(e){}}
+  guardarLembrado();
   $("medicoNome").textContent=db.medico;
+  $("profissaoNome").textContent=profissaoAtual;
   if(clinica)db.clinica=clinica;
   $("clinicaNome").textContent=db.clinica;
   $("telaLogin").classList.add("oculto");
+  $("areaSecretaria").classList.add("oculto");
   $("areaMedico").classList.remove("oculto");
+  aplicarAbaSecretaria();
+  mesclarEntradasSecretaria();
   if(!usaApi())limparRegistrosAntigos(db.registroExclusaoAutomaticaDias);
-  registrar("Entrou no aplicativo","Acesso do Médico.");
+  registrar("Entrou no aplicativo","Acesso do profissional da saúde. Profissão: "+profissaoAtual+".","",{somenteLocal:usaApi()});
   mostrarPacientes();salvar();reiniciarInatividade();
 }
+function desenharCadastrosSecretaria(){
+  $("listaCadastrosSecretaria").innerHTML=cadastrosSecretariaSessao.length
+    ?cadastrosSecretariaSessao.map(e=>`<div class="paciente" style="cursor:default">
+        <div class="avatar">${esc(e.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+        <div style="flex:1"><b>${esc(e.nome)}</b><br><span class="muted">Nascimento: ${fmtData(e.nasc)}${e.tel?" · Telefone: "+esc(e.tel):""}<br>Ficha de entrada enviada para a lista do profissional.</span></div>
+      </div>`).join("")
+    :'<p class="muted">Nenhum cadastro feito nesta entrada ainda.</p>';
+}
+function entrarSecretaria(nome){
+  if(!abaSecretariaAtiva()){selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
+  perfilAtual="secretaria";
+  ocultarCodigo();sessaoAtiva=true;$("sessaoPreservada").classList.add("oculto");
+  secretariaAtual=normalizarNomeCurto(nome||$("nomeCurto").value)||"Secretaria Exemplo";
+  db.secretaria=secretariaAtual;
+  $("nomeCurto").value=secretariaAtual;
+  if($("codigo").value.trim())codigoSessao=$("codigo").value.trim();
+  guardarLembrado();
+  $("secretariaNome").textContent=secretariaAtual;
+  $("clinicaNomeSecretaria").textContent=db.clinica||"Clínica Exemplo (demonstração)";
+  $("telaLogin").classList.add("oculto");
+  $("areaMedico").classList.add("oculto");
+  $("areaSecretaria").classList.remove("oculto");
+  atualizarBotaoAbaSecretaria();
+  registrar("Entrou no aplicativo","Acesso da secretaria, só ficha de entrada.","",{somenteLocal:true});
+  desenharCadastrosSecretaria();salvar();reiniciarInatividade();
+  $("secNome").focus({preventScroll:true});
+}
+function limparFichaEntrada(){
+  ["secNome","secNasc","secTel","secAcompanhante","secRua","secNumero","secProfissionalProcurado"].forEach(id=>$(id).value="");
+}
+$("btnLimparFichaEntrada").onclick=()=>{limparFichaEntrada();$("statusFichaEntrada").textContent="";$("secNome").focus()};
+$("btnSalvarFichaEntrada").onclick=()=>{
+  if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
+  const nome=$("secNome").value.trim(),nasc=$("secNasc").value;
+  if(!nome){alert("Informe o nome completo do paciente.");$("secNome").focus();return}
+  if(!nasc){alert("Informe a data de nascimento do paciente.");$("secNasc").focus();return}
+  if(nasc>hoje()){alert("A data de nascimento não pode ser no futuro.");$("secNasc").focus();return}
+  const duplicado=db.entradasSecretaria.some(e=>nomeBase(e.nome)===nomeBase(nome)&&(e.nasc||"")===nasc&&!e.excluido)||
+    db.pacientes.some(p=>nomeBase(p.nome)===nomeBase(nome)&&(p.nasc||"")===nasc&&!p.excluido);
+  if(duplicado){alert("Este paciente já está cadastrado com o mesmo nome e data de nascimento.");return}
+  const entrada={id:"entrada-"+Date.now(),nome,nasc,tel:$("secTel").value.trim(),
+    acompanhante:$("secAcompanhante").value.trim(),rua:$("secRua").value.trim(),
+    numero:$("secNumero").value.trim()||"S/N",profissionalProcurado:$("secProfissionalProcurado").value.trim(),
+    cadastradoPor:secretariaAtual,cadastradoEm:agora(),cadastradoEmISO:new Date().toISOString()};
+  db.entradasSecretaria.push(entrada);
+  mesclarEntradasSecretaria();
+  cadastrosSecretariaSessao.unshift(entrada);
+  registrar("Cadastrou ficha de entrada","Secretaria cadastrou somente dados básicos de entrada; ficha integrada à lista do profissional.",nome,{somenteLocal:true});
+  salvar();desenharCadastrosSecretaria();limparFichaEntrada();
+  $("statusFichaEntrada").textContent="Ficha de entrada de "+nome+" salva e enviada para a lista do profissional.";
+  $("secNome").focus();
+};
 $("btnMostrarCodigo").onclick=()=>{
   const campo=$("codigo"),btn=$("btnMostrarCodigo"),mostrar=campo.type==="password";
   if(!mostrar){ocultarCodigo();campo.focus();return}
   campo.type="text";
   btn.setAttribute("aria-pressed","true");
-  btn.setAttribute("aria-label","Ocultar código profissional");
+  btn.setAttribute("aria-label","Ocultar código");
   btn.title="Ocultar código";
   if(timerOlhinho)clearTimeout(timerOlhinho);
   timerOlhinho=setTimeout(ocultarCodigo,3000);
@@ -712,54 +977,103 @@ $("codigo").addEventListener("blur",e=>{
 $("btnEntrar").onclick=async()=>{
   const nome=normalizarNomeCurto($("nomeCurto").value),codigo=$("codigo").value.trim();
   $("nomeCurto").value=nome;
-  if(!nome||!codigo){alert("Informe nome curto e código profissional.");return}
+  if(perfilAtual==="secretaria"){
+    if(!abaSecretariaAtiva()){selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
+    if(!nome||!codigo){alert("Informe nome curto e código da secretaria.");return}
+    if(nome!=="Secretaria Exemplo"||codigo!=="5678"){alert("Nome ou código da secretaria não confere. Na demonstração: Secretaria Exemplo, código 5678. A senha do médico não entra como secretaria.");return}
+    entrarSecretaria(nome);
+    return;
+  }
+  const profissao=$("profissao").value;
+  if(!nome||!profissao||!codigo){alert("Informe nome curto, profissão e código profissional.");return}
+  if(codigo==="5678"){alert("Este é o código da secretaria e não entra como profissional. A profissão só identifica, não libera acesso.");return}
+  if(nome==="Dr. Exemplo"&&codigo!=="1234"){alert("Nome ou código do médico não confere. Na demonstração: Dr. Exemplo, código 1234.");return}
   if(usaApi()){
     $("btnEntrar").disabled=true;$("btnEntrar").textContent="ENTRANDO...";
     try{
       const data=await API.login(nome,codigo);
       db.medico=data.medico||nome;
       await carregarPacientesServidor();
-      entrar(data.medico||nome,data.clinica);
-    }catch(e){alert(e.message||"Não foi possível entrar. Confira nome curto e código.");}
+      entrar(data.medico||nome,data.clinica,profissao);
+    }catch(e){alert(e.message||"Não foi possível entrar. Confira nome curto, profissão e código.");}
     finally{$("btnEntrar").disabled=false;$("btnEntrar").textContent="ENTRAR";}
     return;
   }
-  entrar();
+  entrar(nome,null,profissao);
 };
 
 function voltarParaTelaInicial(){
-  capturarPosicaoLista();
+  if(perfilAtual==="secretaria"&&!abaSecretariaAtiva())sessaoAtiva=false;
+  if(perfilAtual==="profissional")capturarPosicaoLista();
   $("areaMedico").classList.add("oculto");
+  $("areaSecretaria").classList.add("oculto");
   $("telaLogin").classList.remove("oculto");
-  if(db.medico)$("nomeCurto").value=db.medico;
+  selecionarPerfil(perfilAtual);
+  $("nomeCurto").value=perfilAtual==="secretaria"?(secretariaAtual||""):(db.medico||"");
+  if(profissaoAtual)$("profissao").value=profissaoAtual;
   $("codigo").value="";ocultarCodigo();
   $("sessaoPreservada").classList.toggle("oculto",!sessaoAtiva);
   window.scrollTo(0,0);
   if(sessaoAtiva)$("btnContinuarSessao").focus({preventScroll:true});
 }
 $("btnVoltarInicial").onclick=voltarParaTelaInicial;
+$("btnVoltarInicialSecretaria").onclick=voltarParaTelaInicial;
 $("btnContinuarSessao").onclick=()=>{
   if(!sessaoAtiva)return;
+  if(perfilAtual==="secretaria"&&!abaSecretariaAtiva()){sessaoAtiva=false;selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
   $("telaLogin").classList.add("oculto");
-  $("areaMedico").classList.remove("oculto");
-  mostrarPacientes({restaurarPosicao:true});
+  if(perfilAtual==="secretaria"){
+    $("areaMedico").classList.add("oculto");
+    $("areaSecretaria").classList.remove("oculto");
+    desenharCadastrosSecretaria();
+  }else{
+    $("areaSecretaria").classList.add("oculto");
+    $("areaMedico").classList.remove("oculto");
+    aplicarAbaSecretaria();
+    mostrarPacientes({restaurarPosicao:true});
+  }
 };
-$("btnQrLogin").onclick=()=>abrirQr("Entrar com QR Code","QR alternativo de entrada, não obrigatório. No protótipo é simulação: feche e entre com nome curto e código.",false);
-$("btnSair").onclick=()=>{sessaoAtiva=false;try{localStorage.removeItem("vitalink-clinica-medico");if(API)API.logout()}catch(e){}location.reload()};
-(async()=>{try{const lembrado=localStorage.getItem("vitalink-clinica-medico");if(!lembrado)return;
-  if(usaApi()){db.medico=lembrado;await carregarPacientesServidor();entrar(lembrado);}
-  else entrar(lembrado);
-}catch(e){try{localStorage.removeItem("vitalink-clinica-medico");if(API)API.logout()}catch(_){}}})();
+$("btnQrLogin").onclick=()=>abrirQr("Entrar com QR Code","QR alternativo de entrada, não obrigatório. No protótipo é simulação: feche e entre com nome curto, profissão e código.",false);
+function sairDoAplicativo(){
+  sessaoAtiva=false;
+  try{localStorage.removeItem("vitalink-clinica-medico");localStorage.removeItem("vitalink-clinica-acesso");if(API)API.logout()}catch(e){}
+  location.reload();
+}
+$("btnSair").onclick=sairDoAplicativo;
+$("btnSairSecretaria").onclick=sairDoAplicativo;
+(async()=>{try{
+  let acesso=null;try{acesso=JSON.parse(localStorage.getItem("vitalink-clinica-acesso")||"null")}catch(e){}
+  const lembrado=(acesso&&acesso.nome)||localStorage.getItem("vitalink-clinica-medico");
+  if(!lembrado){selecionarPerfil("profissional");return}
+  if(acesso&&acesso.perfil==="secretaria"&&!abaSecretariaAtiva()){
+    try{localStorage.removeItem("vitalink-clinica-acesso")}catch(e){}
+    selecionarPerfil("profissional");return;
+  }
+  $("lembrar").checked=true;
+  if(acesso&&acesso.perfil==="secretaria"){
+    selecionarPerfil("secretaria");entrarSecretaria(lembrado);return;
+  }
+  selecionarPerfil("profissional");
+  const profissao=(acesso&&acesso.profissao)||db.profissao||"Médico — Clínico geral";
+  if(usaApi()){db.medico=lembrado;await carregarPacientesServidor();entrar(lembrado,null,profissao);}
+  else entrar(lembrado,null,profissao);
+}catch(e){try{localStorage.removeItem("vitalink-clinica-medico");localStorage.removeItem("vitalink-clinica-acesso");if(API)API.logout()}catch(_){}selecionarPerfil("profissional")}})();
 
 /* PACIENTES */
 function mostrarPacientes(opcoes={}){
+  if(perfilAtual==="secretaria"){
+    if(!abaSecretariaAtiva()){$("areaSecretaria").classList.add("oculto");$("areaMedico").classList.add("oculto");$("telaLogin").classList.remove("oculto");selecionarPerfil("profissional");return}
+    $("telaLogin").classList.add("oculto");$("areaMedico").classList.add("oculto");
+    $("areaSecretaria").classList.remove("oculto");desenharCadastrosSecretaria();return;
+  }
+  atualizarBotaoAbaSecretaria();
   $("telaPaciente").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPacientes").classList.remove("oculto");
   if(opcoes.restaurarPosicao){$("buscaPaciente").value=posicaoLista.busca||"";$("listaExcluidos").classList.toggle("oculto",!posicaoLista.excluidosAberto)}
   const busca=$("buscaPaciente").value.trim().toLowerCase();
   $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&p.nome.toLowerCase().includes(busca)).map(p=>`
     <div class="paciente" tabindex="-1" data-paciente="${p.id}">
       <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
-      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo</span></div>
+      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.fichaEntrada?" · Ficha de entrada da secretaria":""}</span></div>
       <button type="button">Abrir prontuário</button>
       <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
     </div>`).join("")||'<p class="muted">Nenhum paciente encontrado.</p>';
@@ -804,13 +1118,14 @@ $("btnConfirmarExcluirPaciente").onclick=async()=>{
   if(!pacienteParaExcluir)return;
   if($("confirmarExcluir").value.trim().toLowerCase()!=="excluir"){$("erroExcluirPaciente").classList.remove("oculto");$("confirmarExcluir").focus();return}
   const motivo=$("motivoExclusao").value;
-  if(usaApi()){
+  if(usaApi()&&!pacienteParaExcluir.fichaEntrada){
     try{await API.archivePatient(pacienteParaExcluir.id,motivo);await carregarPacientesServidor();}
     catch(e){alert(e.message||"Não foi possível excluir no servidor.");return}
     registrar("Excluiu paciente","Motivo: "+motivo+". Original guardado no servidor, nada apagado de verdade.",pacienteParaExcluir.nome);
     $("modalExcluirPaciente").classList.remove("aberto");pacienteParaExcluir=null;pacienteAtual=null;mostrarPacientes();return;
   }
-  pacienteParaExcluir.excluido={motivo,data:new Date().toISOString(),por:db.medico||"Médico"};
+  pacienteParaExcluir.excluido={motivo,data:new Date().toISOString(),por:identidadeAtual()};
+  if(pacienteParaExcluir.fichaEntrada)pacienteParaExcluir.fichaEntrada.excluido=pacienteParaExcluir.excluido;
   registrar("Excluiu paciente","Motivo: "+motivo+". Original guardado, nada apagado de verdade.",pacienteParaExcluir.nome);
   salvar();$("modalExcluirPaciente").classList.remove("aberto");pacienteParaExcluir=null;pacienteAtual=null;
   mostrarPacientes();
@@ -826,12 +1141,13 @@ function desenharExcluidos(){
     </div>`).join(""):'<p class="muted">Nenhum paciente excluído.</p>';
   document.querySelectorAll("[data-restaurar-paciente]").forEach(b=>b.onclick=async()=>{
     const p=db.pacientes.find(x=>String(x.id)===String(b.dataset.restaurarPaciente));if(!p)return;
-    if(usaApi()){
+    if(usaApi()&&!p.fichaEntrada){
       try{await API.restorePatient(p.id);await carregarPacientesServidor();}
       catch(e){alert(e.message||"Não foi possível restaurar no servidor.");return}
       registrar("Restaurou paciente","Paciente voltou para a lista do servidor.",p.nome);mostrarPacientes();return;
     }
-    delete p.excluido;registrar("Restaurou paciente","Paciente voltou para a lista.",p.nome);salvar();mostrarPacientes();
+    delete p.excluido;if(p.fichaEntrada)delete p.fichaEntrada.excluido;
+    registrar("Restaurou paciente","Paciente voltou para a lista.",p.nome);salvar();mostrarPacientes();
   });
 }
 $("btnVerExcluidos").onclick=()=>{
@@ -843,6 +1159,7 @@ $("btnVerExcluidos").onclick=()=>{
 
 /* DENTRO DO PACIENTE */
 function abrirPaciente(id,opcoes={}){
+  if(perfilAtual==="secretaria"){mostrarPacientes();return}
   pacienteAtual=db.pacientes.find(p=>String(p.id)===String(id));if(!pacienteAtual)return;
   if(!opcoes.preservarPosicaoLista&&telaAtualNome()==="lista")capturarPosicaoLista(id);
   $("telaPacientes").classList.add("oculto");$("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaPaciente").classList.remove("oculto");
@@ -988,9 +1305,15 @@ $("btnVersoesResumo").onclick=()=>{
 /* FICHA */
 function desenharFicha(){
   const p=pacienteAtual;
-  $("fichaLeitura").innerHTML=seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente")+`<table>
+  const entrada=p.fichaEntrada;
+  const selo=entrada
+    ?seloAutoria("secretaria",entrada.cadastradoEmISO?entrada.cadastradoEmISO.slice(0,10):"","assinado",entrada.cadastradoPor||"Secretaria")
+    :seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente");
+  $("fichaLeitura").innerHTML=selo+`<table>
    <tr><th>Nome</th><td>${esc(p.nome)}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
-   <tr><th>Endereço</th><td colspan="3">${esc(p.rua||"—")}${p.numero?", nº "+esc(p.numero):", S/N"}</td></tr>
+   <tr><th>Data de nascimento</th><td>${p.nasc?fmtData(p.nasc):"—"}</td><th>Endereço</th><td>${esc(p.rua||"—")}${p.numero?", nº "+esc(p.numero):", S/N"}</td></tr>
+   ${entrada?`<tr><th>Acompanhante ou responsável</th><td>${esc(entrada.acompanhante||"—")}</td><th>Profissional procurado</th><td>${esc(entrada.profissionalProcurado||"—")}</td></tr>
+   <tr><th>Cadastrado pela secretaria</th><td colspan="3">${esc(entrada.cadastradoPor||"Secretaria")}${entrada.cadastradoEm?" · "+esc(entrada.cadastradoEm):""}</td></tr>`:""}
    <tr><th>Tipo sanguíneo</th><td>${esc(p.sangue||"—")}</td><th>Alergias</th><td>${esc(p.alergias||"—")}</td></tr>
    <tr><th>Medicamentos atuais</th><td colspan="3">${esc(p.meds||"—")}</td></tr></table>`;
 }
@@ -1198,6 +1521,7 @@ $("btnEnviarSolicitacao").onclick=()=>{
 $("btnSolicitacoes").onclick=()=>{if(telaAtualNome()!=="solicitacoes")mostrarSolicitacoes(capturarOrigem())};
 $("btnVoltarSolicitacoes").onclick=()=>voltarParaOrigem(origemSolicitacoes);
 function mostrarSolicitacoes(origem){
+  if(perfilAtual==="secretaria"){mostrarPacientes();return}
   if(origem)origemSolicitacoes=origem;
   $("btnVoltarSolicitacoes").textContent=rotuloVoltar(origemSolicitacoes);
   $("telaPacientes").classList.add("oculto");$("telaPaciente").classList.add("oculto");$("telaRegistro").classList.add("oculto");$("telaSolicitacoes").classList.remove("oculto");
@@ -1328,6 +1652,7 @@ function aplicarRegistroServidor(data){
   registroDiasServidor=normalizarDiasRegistro(data&&data.retentionDays);
   registroServidor=((data&&data.audit)||[]).map(r=>({
     quando:r.created_at?new Date(r.created_at).toLocaleString("pt-BR"):"",
+    quandoISO:r.created_at||"",
     medico:r.doctor_nome||"—",
     acao:ACAO_REGISTRO_ROTULO[r.action]||r.action||"Ação",
     paciente:(r.patients&&r.patients.nome)||"—",
@@ -1337,8 +1662,10 @@ function aplicarRegistroServidor(data){
 function desenharRegistro(){
   const dias=usaApi()?registroDiasServidor:normalizarDiasRegistro(db.registroExclusaoAutomaticaDias);
   $("registroExclusaoAutomatica").value=String(dias);
-  const linhas=usaApi()?(registroServidor||[]):db.auditoria;
-  $("listaRegistro").innerHTML=linhas.length?"<table><tr><th>Data e hora</th><th>Médico</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
+  const linhasLocais=db.auditoria.filter(r=>r.somenteLocal);
+  const linhas=usaApi()?[...linhasLocais,...(registroServidor||[])].sort((a,b)=>
+    (Date.parse(b.quandoISO||"")||0)-(Date.parse(a.quandoISO||"")||0)):db.auditoria;
+  $("listaRegistro").innerHTML=linhas.length?"<table><tr><th>Data e hora</th><th>Profissional / secretaria</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
     linhas.map(r=>`<tr><td>${esc(r.quando)}</td><td>${esc(r.medico)}</td><td>${esc(r.acao)}</td><td>${esc(r.paciente||"—")}</td><td>${esc(r.detalhe)}</td></tr>`).join("")+"</table>"
     :'<p class="muted">Nenhum registro ainda.</p>';
 }
@@ -1350,6 +1677,7 @@ async function carregarRegistroServidor(){
 }
 $("btnRegistro").onclick=()=>{if(telaAtualNome()!=="registro")mostrarRegistro(capturarOrigem())};
 function mostrarRegistro(origem){
+  if(perfilAtual==="secretaria"){mostrarPacientes();return}
   if(origem)origemRegistro=origem;
   $("btnVoltarRegistro").textContent=rotuloVoltar(origemRegistro);
   $("telaPacientes").classList.add("oculto");$("telaPaciente").classList.add("oculto");
@@ -1369,6 +1697,7 @@ $("btnSalvarExclusaoRegistro").onclick=async()=>{
   try{
     if(usaApi()){
       const data=await API.setAuditRetention(dias);
+      limparRegistrosAntigos(dias,Date.now(),false);
       aplicarRegistroServidor(data);
       $("registroExclusaoStatus").textContent=dias===0?"Escolha guardada: nunca excluir automaticamente.":"Escolha guardada: excluir automaticamente depois de "+dias+" dias."+(data.deleted>0?" "+data.deleted+" registro(s) antigo(s) apagado(s) agora.":"");
     }else{
@@ -1395,8 +1724,10 @@ $("btnConfirmarApagarRegistro").onclick=async()=>{
     let apagados=0;
     if(usaApi()){
       const data=await API.deleteAuditNow("apagar");
-      apagados=Number(data.deleted)||0;
+      apagados=(Number(data.deleted)||0)+db.auditoria.filter(r=>r.somenteLocal).length;
+      db.auditoria=db.auditoria.filter(r=>!r.somenteLocal);
       aplicarRegistroServidor(data);
+      registrar("Apagou o registro de acessos",apagados+" registro(s) apagado(s) agora. Registro apagado não volta. Fica só este registro da limpeza.","",{somenteLocal:true});
     }else{
       apagados=db.auditoria.length;
       db.auditoria=[];
