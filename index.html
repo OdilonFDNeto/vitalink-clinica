@@ -265,7 +265,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       </div>
       <div class="linha" style="margin-top:10px">
         <div><label for="secTel">Telefone</label><input id="secTel" placeholder="Telefone do paciente" autocomplete="off"></div>
-        <div><label for="secAcompanhante">Acompanhante ou responsável</label><input id="secAcompanhante" placeholder="Se houver" autocomplete="off"></div>
+        <div><label for="secAcompanhante">Acompanhante ou responsável</label><select id="secParentesco"><option value="">Quem é o responsável</option><option>Pai</option><option>Mãe</option><option>Mulher</option><option>Marido</option><option>Irmão</option><option>Irmã</option><option>Tio</option><option>Tia</option><option>Sobrinho</option><option>Sobrinha</option><option>Filho</option><option>Filha</option><option>Amigo</option><option>Amiga</option><option>Outro</option></select><label><input type="checkbox" id="secRespOutroEndereco"> Responsável mora em outro endereço</label><div id="secRespEndereco" class="oculto"><label>Endereço do responsável</label><input id="secRespRua" placeholder="Rua ou CEP"><input id="secRespNumero" placeholder="Número"><input id="secRespBairro" placeholder="Bairro"><input id="secRespCidade" placeholder="Cidade"><input id="secRespUf" placeholder="UF" maxlength="2"></div><input id="secAcompanhante" placeholder="Se houver" autocomplete="off"></div>
       </div>
       <div class="linha" style="margin-top:10px">
         <div><label for="secEnderecoCep">Endereço ou CEP</label><input id="secEnderecoCep" placeholder="Rua ou CEP 00000-000" autocomplete="street-address"></div>
@@ -2371,6 +2371,7 @@ if(new URLSearchParams(location.search).get("dev")==="1"){$("btnIntegracaoParcei
 const PARCEIRAS=[["Fleury","São Paulo","SP"],["Dasa","São Paulo","SP"],["Hermes Pardini","Belo Horizonte","MG"],["Sabin","Brasília","DF"],["Diagnósticos da América","São Paulo","SP"],["Unimed","Araras","SP"],["CDB Medicina Diagnóstica","São Paulo","SP"],["Santa Casa","Araras","SP"],["Hospital Israelita Albert Einstein","São Paulo","SP"],["Rede D'Or","Rio de Janeiro","RJ"],["Hospital Moinhos de Vento","Porto Alegre","RS"],["Hospital Santa Catarina","São Paulo","SP"]];
 function desenharParceiras(){const q=($("buscaParceira").value||"").toLowerCase(),uf=$("estadoParceira").value;$("listaParceiras").innerHTML=PARCEIRAS.filter(x=>(!uf||x[2]===uf)&&x.join(" ").toLowerCase().includes(q)).map(x=>`<li>${x[0]} — ${x[1]}/${x[2]}</li>`).join("")}
 if($("buscaParceira")){$("buscaParceira").oninput=desenharParceiras;$("estadoParceira").onchange=desenharParceiras;desenharParceiras()}
+$("secRespOutroEndereco").onchange=e=>$("secRespEndereco").classList.toggle("oculto",!e.target.checked);
 </script>
 </body>
 </html>
