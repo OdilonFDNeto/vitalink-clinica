@@ -261,7 +261,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <p class="muted">Cadastre somente os dados básicos de entrada. A ficha aparece integrada na lista do profissional. A secretaria não vê prontuário, exames, diário, relato nem registro de acessos.</p>
       <div class="linha">
         <div><label for="secNome">Nome completo do paciente</label><input id="secNome" placeholder="Nome completo" autocomplete="off"></div>
-        <div><label for="secNasc">Data de nascimento</label><input id="secNasc" type="date"></div>
+        <div><label for="secNasc">Data de nascimento</label><input id="secNasc" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
       </div>
       <div class="linha" style="margin-top:10px">
         <div><label for="secTel">Telefone</label><input id="secTel" placeholder="Telefone do paciente" autocomplete="off"></div>
@@ -1369,7 +1369,7 @@ $("secBuscaPaciente").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preve
 $("btnExportarExcelSecretaria").onclick=exportarExcelSecretaria;
 $("btnSalvarFichaEntrada").onclick=()=>{
   if(!((perfilAtual==="secretaria"&&abaSecretariaAtiva())||(perfilAtual==="profissional"&&!abaSecretariaAtiva())))return;
-  const nome=$("secNome").value.trim(),nasc=$("secNasc").value;
+  const nome=$("secNome").value.trim();let nasc=$("secNasc").value.trim();const m=nasc.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(m)nasc=m[3]+"-"+m[2]+"-"+m[1];
   if(!nome){alert("Informe o nome completo do paciente.");$("secNome").focus();return}
   if(!nasc){alert("Informe a data de nascimento do paciente.");$("secNasc").focus();return}
   if(nasc>dataLocalISO()){alert("A data de nascimento não pode ser no futuro.");$("secNasc").focus();return}
