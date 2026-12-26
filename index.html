@@ -234,10 +234,19 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
         <div><label for="secAcompanhante">Acompanhante ou responsável</label><input id="secAcompanhante" placeholder="Se houver" autocomplete="off"></div>
       </div>
       <div class="linha" style="margin-top:10px">
-        <div><label for="secRua">Rua</label><input id="secRua" placeholder="Rua" autocomplete="off"></div>
+        <div><label for="secEnderecoCep">Endereço ou CEP</label><input id="secEnderecoCep" placeholder="Rua ou CEP 00000-000" autocomplete="street-address"></div>
         <div><label for="secNumero">Número</label><input id="secNumero" placeholder="Número ou S/N" autocomplete="off"></div>
       </div>
-      <div style="margin-top:10px"><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div>
+      <p class="muted" id="secCepStatus" aria-live="polite" style="margin:6px 0 0"></p>
+      <div class="linha" style="margin-top:10px">
+        <div><label for="secBairro">Bairro</label><input id="secBairro" placeholder="Bairro" autocomplete="off"></div>
+        <div><label for="secCidade">Cidade</label><input id="secCidade" placeholder="Cidade" autocomplete="off"></div>
+        <div style="flex:0 0 90px"><label for="secUf">UF</label><input id="secUf" placeholder="UF" maxlength="2" autocomplete="off"></div>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <div><label for="secProfissaoPaciente">Profissão do paciente</label><input id="secProfissaoPaciente" placeholder="Ex.: eletricista, professora" autocomplete="off"></div>
+        <div><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div>
+      </div>
       <div class="botoes">
         <button type="button" class="verde" id="btnSalvarFichaEntrada">Salvar ficha de entrada</button>
         <button type="button" class="claro" id="btnLimparFichaEntrada">Limpar</button>
@@ -762,6 +771,7 @@ function pacienteDoServidor(sp){
 function pacienteDaFichaEntrada(entrada){
   return garantirCamposClinicos({
     id:entrada.id,nome:entrada.nome,nasc:entrada.nasc||"",tel:entrada.tel||"",rua:entrada.rua||"",numero:entrada.numero||"S/N",
+    bairro:entrada.bairro||"",cidade:entrada.cidade||"",uf:entrada.uf||"",cep:entrada.cep||"",profissaoPaciente:entrada.profissaoPaciente||"",
     sangue:"Não informado",alergias:"Não informado",meds:"Não informado",
     resumoCurto:"Ficha de entrada feita pela secretaria. Prontuário aguardando o profissional.",
     resumoCompleto:"Paciente cadastrado pela secretaria somente com dados básicos de entrada. O profissional completa a ficha e o prontuário na consulta.",
@@ -911,7 +921,7 @@ function desenharCadastrosSecretaria(){
   $("listaCadastrosSecretaria").innerHTML=cadastrosSecretariaSessao.length
     ?cadastrosSecretariaSessao.map(e=>`<div class="paciente" style="cursor:default">
         <div class="avatar">${esc(e.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
-        <div style="flex:1"><b>${esc(e.nome)}</b><br><span class="muted">Nascimento: ${fmtData(e.nasc)}${e.tel?" · Telefone: "+esc(e.tel):""}<br>Ficha de entrada enviada para a lista do profissional.</span></div>
+        <div style="flex:1"><b>${esc(e.nome)}</b><br><span class="muted">Nascimento: ${fmtData(e.nasc)}${e.tel?" · Telefone: "+esc(e.tel):""}${e.profissaoPaciente?" · Profissão: "+esc(e.profissaoPaciente):""}${e.bairro?" · Bairro: "+esc(e.bairro):""}<br>Ficha de entrada enviada para a lista do profissional.</span></div>
       </div>`).join("")
     :'<p class="muted">Nenhum cadastro feito nesta entrada ainda.</p>';
 }
@@ -934,8 +944,51 @@ function entrarSecretaria(nome){
   desenharCadastrosSecretaria();salvar();reiniciarInatividade();
   $("secNome").focus({preventScroll:true});
 }
+/* ENDEREÇO OU CEP: CEP válido preenche rua, bairro, cidade e UF pelo ViaCEP; sem achar, preenche na mão. */
+let timerCepEntrada=null,ultimoCepEntrada="";
+function cepDoCampoEndereco(){
+  const valor=$("secEnderecoCep").value.trim();
+  return /^\d{5}-?\d{3}$/.test(valor)?valor.replace(/\D/g,""):"";
+}
+function formatarCep(cep){return cep?cep.slice(0,5)+"-"+cep.slice(5):""}
+async function buscarCepEntrada(){
+  const cep=cepDoCampoEndereco();
+  if(!cep)return;
+  if(cep===ultimoCepEntrada&&$("secEnderecoCep").dataset.cep===cep)return;
+  ultimoCepEntrada=cep;
+  $("secCepStatus").textContent="Buscando endereço pelo CEP "+formatarCep(cep)+"...";
+  try{
+    const resp=await fetch("https://viacep.com.br/ws/"+cep+"/json/");
+    const dados=await resp.json();
+    if(!resp.ok||dados.erro){
+      $("secEnderecoCep").dataset.cep="";
+      $("secCepStatus").textContent="CEP "+formatarCep(cep)+" não encontrado. Preencha endereço, bairro, cidade e UF na mão.";
+      return;
+    }
+    $("secEnderecoCep").dataset.cep=cep;
+    if(dados.logradouro)$("secEnderecoCep").value=dados.logradouro;
+    $("secBairro").value=dados.bairro||$("secBairro").value;
+    $("secCidade").value=dados.localidade||$("secCidade").value;
+    $("secUf").value=dados.uf||$("secUf").value;
+    $("secCepStatus").textContent="Endereço encontrado pelo CEP "+formatarCep(cep)+": "+[dados.logradouro,dados.bairro,dados.localidade&&dados.uf?dados.localidade+"/"+dados.uf:dados.localidade].filter(Boolean).join(", ")+". Confira o número.";
+  }catch(e){
+    $("secEnderecoCep").dataset.cep="";
+    $("secCepStatus").textContent="Não deu para buscar o CEP agora. Preencha endereço, bairro, cidade e UF na mão.";
+  }
+}
+$("secEnderecoCep").addEventListener("input",()=>{
+  const campo=$("secEnderecoCep"),valor=campo.value.trim();
+  if(/^[\d-]+$/.test(valor)){
+    const digitos=valor.replace(/\D/g,"").slice(0,8);
+    campo.value=digitos.length>5?digitos.slice(0,5)+"-"+digitos.slice(5):digitos;
+  }
+  if(timerCepEntrada)clearTimeout(timerCepEntrada);
+  if(cepDoCampoEndereco())timerCepEntrada=setTimeout(buscarCepEntrada,400);
+});
+$("secEnderecoCep").addEventListener("blur",buscarCepEntrada);
 function limparFichaEntrada(){
-  ["secNome","secNasc","secTel","secAcompanhante","secRua","secNumero","secProfissionalProcurado"].forEach(id=>$(id).value="");
+  ["secNome","secNasc","secTel","secAcompanhante","secEnderecoCep","secNumero","secBairro","secCidade","secUf","secProfissaoPaciente","secProfissionalProcurado"].forEach(id=>$(id).value="");
+  $("secEnderecoCep").dataset.cep="";ultimoCepEntrada="";$("secCepStatus").textContent="";
 }
 $("btnLimparFichaEntrada").onclick=()=>{limparFichaEntrada();$("statusFichaEntrada").textContent="";$("secNome").focus()};
 $("btnSalvarFichaEntrada").onclick=()=>{
@@ -947,8 +1000,13 @@ $("btnSalvarFichaEntrada").onclick=()=>{
   const duplicado=db.entradasSecretaria.some(e=>nomeBase(e.nome)===nomeBase(nome)&&(e.nasc||"")===nasc&&!e.excluido)||
     db.pacientes.some(p=>nomeBase(p.nome)===nomeBase(nome)&&(p.nasc||"")===nasc&&!p.excluido);
   if(duplicado){alert("Este paciente já está cadastrado com o mesmo nome e data de nascimento.");return}
+  const cepDigitado=cepDoCampoEndereco();
   const entrada={id:"entrada-"+Date.now(),nome,nasc,tel:$("secTel").value.trim(),
-    acompanhante:$("secAcompanhante").value.trim(),rua:$("secRua").value.trim(),
+    acompanhante:$("secAcompanhante").value.trim(),
+    rua:cepDigitado?"":$("secEnderecoCep").value.trim(),
+    cep:formatarCep(cepDigitado||$("secEnderecoCep").dataset.cep||""),
+    bairro:$("secBairro").value.trim(),cidade:$("secCidade").value.trim(),uf:$("secUf").value.trim().toUpperCase(),
+    profissaoPaciente:$("secProfissaoPaciente").value.trim(),
     numero:$("secNumero").value.trim()||"S/N",profissionalProcurado:$("secProfissionalProcurado").value.trim(),
     cadastradoPor:secretariaAtual,cadastradoEm:agora(),cadastradoEmISO:new Date().toISOString()};
   db.entradasSecretaria.push(entrada);
@@ -1309,10 +1367,12 @@ function desenharFicha(){
   const selo=entrada
     ?seloAutoria("secretaria",entrada.cadastradoEmISO?entrada.cadastradoEmISO.slice(0,10):"","assinado",entrada.cadastradoPor||"Secretaria")
     :seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente");
+  const enderecoCompleto=[p.rua?p.rua+(p.numero?", nº "+p.numero:", S/N"):"",p.bairro,p.cidade&&p.uf?p.cidade+"/"+p.uf:(p.cidade||p.uf),p.cep?"CEP "+p.cep:""].filter(Boolean).join(" · ")||"—";
   $("fichaLeitura").innerHTML=selo+`<table>
    <tr><th>Nome</th><td>${esc(p.nome)}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
-   <tr><th>Data de nascimento</th><td>${p.nasc?fmtData(p.nasc):"—"}</td><th>Endereço</th><td>${esc(p.rua||"—")}${p.numero?", nº "+esc(p.numero):", S/N"}</td></tr>
-   ${entrada?`<tr><th>Acompanhante ou responsável</th><td>${esc(entrada.acompanhante||"—")}</td><th>Profissional procurado</th><td>${esc(entrada.profissionalProcurado||"—")}</td></tr>
+   <tr><th>Data de nascimento</th><td>${p.nasc?fmtData(p.nasc):"—"}</td><th>Endereço</th><td>${esc(enderecoCompleto)}</td></tr>
+   ${entrada?`<tr><th>Profissão do paciente</th><td>${esc(entrada.profissaoPaciente||p.profissaoPaciente||"—")}</td><th>Bairro</th><td>${esc(entrada.bairro||p.bairro||"—")}</td></tr>
+   <tr><th>Acompanhante ou responsável</th><td>${esc(entrada.acompanhante||"—")}</td><th>Profissional procurado</th><td>${esc(entrada.profissionalProcurado||"—")}</td></tr>
    <tr><th>Cadastrado pela secretaria</th><td colspan="3">${esc(entrada.cadastradoPor||"Secretaria")}${entrada.cadastradoEm?" · "+esc(entrada.cadastradoEm):""}</td></tr>`:""}
    <tr><th>Tipo sanguíneo</th><td>${esc(p.sangue||"—")}</td><th>Alergias</th><td>${esc(p.alergias||"—")}</td></tr>
    <tr><th>Medicamentos atuais</th><td colspan="3">${esc(p.meds||"—")}</td></tr></table>`;
