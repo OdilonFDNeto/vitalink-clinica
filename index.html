@@ -123,6 +123,13 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <button type="button" class="verde oculto" id="btnInstalarApp" style="width:100%">Instalar aplicativo</button>
       <p class="muted" id="instalarTexto" style="text-align:left;margin:10px 0 0"><b>Para baixar como aplicativo:</b><br>Android (Chrome): toque nos três pontinhos ⋮ e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Computador (Chrome ou Edge): clique no ícone de instalar na barra de endereço, ou nos três pontinhos ⋯ e depois em <b>Instalar VitaLink Clínica</b>.<br>Ele entra com nome e ícone próprios, <b>VitaLink Clínica</b>, sem misturar com o outro VitaLink.</p>
     </div>
+    <div id="compartilharDemo" style="margin-top:14px;border-top:1.5px solid var(--borda);padding-top:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="verde" id="btnCompartilharWhats">Compartilhar no WhatsApp</button>
+        <button type="button" class="claro" id="btnCopiarLink">Copiar link</button>
+      </div>
+      <p class="muted" id="compartilharAviso" style="margin:8px 0 0;min-height:1.2em"></p>
+    </div>
   </div>
 </section>
 
@@ -1083,6 +1090,35 @@ $("btnDesbloquear").onclick=()=>{
 };
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>$(b.dataset.fechar).classList.remove("aberto"));
 salvar();
+</script>
+<script>
+// Compartilhar a demonstração: texto pronto, sem enviar para ninguém sozinho.
+(function(){
+  var textoCompartilhar="Conheça a demonstração VitaLink Clínica, entra com Dr. Exemplo código 1234, pacientes fictícios, endereço https://odilonfdneto.github.io/vitalink-clinica/";
+  var btnWhats=document.getElementById("btnCompartilharWhats");
+  var btnCopiar=document.getElementById("btnCopiarLink");
+  var aviso=document.getElementById("compartilharAviso");
+  if(btnWhats)btnWhats.onclick=function(){
+    window.open("https://wa.me/?text="+encodeURIComponent(textoCompartilhar),"_blank","noopener");
+  };
+  if(btnCopiar)btnCopiar.onclick=function(){
+    function copiado(){if(aviso)aviso.textContent="Link copiado. Agora é só colar onde quiser.";}
+    function falhou(){if(aviso)aviso.textContent="Não consegui copiar aqui. Copia o endereço: https://odilonfdneto.github.io/vitalink-clinica/";}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(textoCompartilhar).then(copiado).catch(function(){copiarReserva();});
+    }else{copiarReserva();}
+    function copiarReserva(){
+      try{
+        var ta=document.createElement("textarea");
+        ta.value=textoCompartilhar;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+        document.body.appendChild(ta);ta.select();
+        var ok=document.execCommand("copy");
+        document.body.removeChild(ta);
+        if(ok)copiado();else falhou();
+      }catch(e){falhou();}
+    }
+  };
+})();
 </script>
 <script>
 // Aplicativo instalável VitaLink Clínica, separado do portal pessoal.
