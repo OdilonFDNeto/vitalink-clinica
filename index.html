@@ -1154,7 +1154,7 @@ function desenharCadastrosSecretaria(){
             ${Object.entries(STATUS_CHEGADA).map(([valor,rotulo])=>`<option value="${valor}"${c.status===valor?" selected":""}>${rotulo}</option>`).join("")}
           </select>
         </label>
-        <button type="button" class="claro" data-exportar-word="${esc(c.id)}">Word (.doc)</button>
+        <button type="button" class="claro" data-exportar-word="${esc(c.id)}">Word (.doc)</button>${new URLSearchParams(location.search).get("dev")==="1"?`<button type="button" class="excluir" data-excluir-dev="${esc(c.id)}">Excluir teste</button>`:""}
       </div>`).join("")
     :'<p class="muted">Nenhuma chegada registrada hoje ainda.</p>';
   document.querySelectorAll("[data-status-chegada]").forEach(sel=>sel.onchange=()=>{
@@ -1167,6 +1167,7 @@ function desenharCadastrosSecretaria(){
     $("statusFichaEntrada").textContent="Status de "+chegada.nome+" atualizado para "+STATUS_CHEGADA[chegada.status]+".";
   });
   document.querySelectorAll("[data-exportar-word]").forEach(btn=>btn.onclick=()=>exportarFichaWordSecretaria(btn.dataset.exportarWord));
+  document.querySelectorAll("[data-excluir-dev]").forEach(btn=>btn.onclick=()=>{if(!confirm("Excluir este teste?"))return;const c=db.chegadasSecretaria.find(x=>String(x.id)===String(btn.dataset.excluirDev));db.chegadasSecretaria=db.chegadasSecretaria.filter(x=>String(x.id)!==String(btn.dataset.excluirDev));if(c&&c.serverId&&window.VitaLinkClinicaAPI)VitaLinkClinicaAPI.statusChegada(c.serverId,"cancelado").catch(()=>{});salvar();desenharCadastrosSecretaria()});
   desenharFilaEspera(true);
 }
 function normalizarBuscaSecretaria(valor){
