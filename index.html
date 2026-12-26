@@ -1648,10 +1648,11 @@ function desenharInicioClinico(){
   const pendencias=pendenciasDoPaciente(p);
   const listaHtml=itens=>itens.length?`<ul>${itens.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma pendência.</p>';
   $("resumoRapido").innerHTML=`
-    <div class="mini-card"><h4>ALERGIAS</h4><p>${esc(p.alergias||"Não informado")}</p></div>
-    <div class="mini-card"><h4>REMÉDIOS EM USO</h4><p>${esc(p.meds||"Não informado")}</p></div>
-    <div class="mini-card"><h4>PROBLEMAS ATIVOS</h4>${listaHtml(p.problemasAtivos)}</div>
-    <div class="mini-card"><h4>PENDÊNCIAS (${pendencias.length})</h4>${listaHtml(pendencias)}</div>`;
+    <div class="mini-card"><h4>ALERGIAS</h4><textarea id="editAlergias" placeholder="Escrever alergias">${esc(p.alergias||"")}</textarea></div>
+    <div class="mini-card"><h4>REMÉDIOS EM USO</h4><textarea id="editMeds" placeholder="Escrever remédios em uso">${esc(p.meds||"")}</textarea></div>
+    <div class="mini-card"><h4>PROBLEMAS ATIVOS</h4><textarea id="editProblemas" placeholder="Um problema por linha">${esc((p.problemasAtivos||[]).join("\n"))}</textarea></div>
+    <div class="mini-card"><h4>PENDÊNCIAS (${pendencias.length})</h4>${listaHtml(pendencias)}</div><button type="button" class="verde" id="btnSalvarResumoRapido">Salvar resumo</button>`;
+  $("btnSalvarResumoRapido").onclick=()=>{p.alergias=$("editAlergias").value;p.meds=$("editMeds").value;p.problemasAtivos=$("editProblemas").value.split("\n").map(x=>x.trim()).filter(Boolean);salvar();registrar("Editou resumo rápido","Alergias, remédios e problemas ativos atualizados pelo médico.",p.nome,{somenteLocal:true});desenharInicioClinico()};
   const evolucoes=evolucoesDoPaciente(p).slice(0,3);
   $("ultimasEvolucoes").innerHTML=evolucoes.length?evolucoes.map(e=>`
     <div class="relato">${seloAutoria(e.autoria,e.data,e.estado,e.autor)}<b>${esc(e.titulo)}</b>
