@@ -1120,13 +1120,14 @@ function desenharFilaEspera(avisar){
     fila.filter(c=>!filaConhecida.has(String(c.id))).forEach(c=>{$("filaAviso").textContent="Novo paciente na fila: "+c.nome+" às "+c.horaChegada+".";somFila()});
   }
   filaConhecida=ids;
-  el.innerHTML=fila.length?fila.map((c,i)=>`<div class="paciente" style="cursor:default"><div class="avatar">${i+1}</div><div style="flex:1"><b>${esc(c.nome)}</b> <span class="status-chegada">${esc(STATUS_CHEGADA[c.status])}</span><br><span class="muted">${esc(c.codigoPaciente||"")} · Chegou às ${esc(c.horaChegada||"")}</span></div>
+  el.innerHTML=fila.length?fila.map((c,i)=>`<div class="paciente" style="cursor:default"><div class="avatar">${i+1}</div><div style="flex:1"><button type="button" class="claro" data-fila-abrir="${esc(c.nome)}">${esc(c.nome)}</button> <span class="status-chegada">${esc(STATUS_CHEGADA[c.status])}</span><br><span class="muted">${esc(c.codigoPaciente||"")} · Chegou às ${esc(c.horaChegada||"")}</span></div>
   ${c.status==="aguardando"?`<button type="button" class="verde" data-fila-chamar="${esc(c.id)}">Chamar</button>`:""}
   ${c.status==="chamado"?`<button type="button" class="claro" data-fila-rechamar="${esc(c.id)}">Rechamar</button><button type="button" class="verde" data-fila-iniciar="${esc(c.id)}">Iniciar</button><button type="button" class="claro" data-fila-pular="${esc(c.id)}">Pular</button>`:""}
   ${c.status==="em_atendimento"?`<button type="button" class="verde" data-fila-finalizar="${esc(c.id)}">Finalizar</button>`:""}
   <button type="button" class="claro" data-fila-desistiu="${esc(c.id)}">Desistiu</button>
   <button type="button" class="claro" data-fila-faltou="${esc(c.id)}">Não compareceu</button></div>`).join(""):'<p class="muted">Ninguém aguardando.</p>';
   const mudar=(id,status,acao)=>{const c=db.chegadasSecretaria.find(x=>String(x.id)===String(id));if(!c)return;c.status=status;c.statusAlteradoEmISO=new Date().toISOString();c.statusAlteradoPor=identidadeAtual();registrar(acao,STATUS_CHEGADA[status]+".",c.nome,{somenteLocal:true});salvar();desenharCadastrosSecretaria();if(status==="desistiu"){$("filaAviso").textContent=c.nome+" desistiu e saiu da fila.";somFila()}};
+  document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.onclick=()=>{const pac=db.pacientes.find(x=>x.nome===b.dataset.filaAbrir);if(pac)abrirPaciente(pac.id);else alert("Paciente ainda sincronizando, aguarde alguns segundos.")});
   document.querySelectorAll("[data-fila-chamar]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaChamar,"chamado","Chamou paciente da fila"));
   document.querySelectorAll("[data-fila-rechamar]").forEach(b=>b.onclick=()=>{somFila();$("filaAviso").textContent="Rechamando paciente."});
   document.querySelectorAll("[data-fila-iniciar]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaIniciar,"em_atendimento","Iniciou atendimento da fila"));
@@ -1143,7 +1144,7 @@ function desenharCadastrosSecretaria(){
   $("listaCadastrosSecretaria").innerHTML=lista.length
     ?lista.map(c=>`<div class="paciente" style="cursor:default">
         <div class="avatar">${esc(c.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
-        <div style="flex:1"><b>${esc(c.nome)}</b> <span class="status-chegada ${esc(c.status.replace("_","-"))}">${esc(STATUS_CHEGADA[c.status]||c.status)}</span><br>
+        <div style="flex:1"><button type="button" class="claro" data-fila-abrir="${esc(c.nome)}">${esc(c.nome)}</button> <span class="status-chegada ${esc(c.status.replace("_","-"))}">${esc(STATUS_CHEGADA[c.status]||c.status)}</span><br>
         <span class="muted">${esc(c.codigoPaciente||"")} · Chegada hoje às ${esc(c.horaChegada||horaLocalISO(c.chegadaEmISO))} · Nascimento: ${fmtData(c.nasc)}${c.tel?" · Telefone: "+esc(c.tel):""}${c.profissaoPaciente?" · Profissão: "+esc(c.profissaoPaciente):""}${c.bairro?" · Bairro: "+esc(c.bairro):""}${c.profissionalProcurado?"<br>Profissional procurado: "+esc(c.profissionalProcurado):""}${c.observacaoAdministrativa?"<br>Observação administrativa: "+esc(c.observacaoAdministrativa):""}</span></div>
         <label style="flex:0 0 170px">Status
           <select data-status-chegada="${esc(c.id)}" aria-label="Status da chegada de ${esc(c.nome)}">
