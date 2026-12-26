@@ -1093,6 +1093,11 @@ function registrarChegadaSecretaria(origem,opcoes={}){
   cadastrosSecretariaSessao.unshift(chegada);
   registrar("Registrou chegada","Secretaria registrou chegada somente com dados administrativos. Identificador "+chegada.codigoPaciente+", status "+STATUS_CHEGADA[chegada.status]+", hora "+chegada.horaChegada+".",chegada.nome,{somenteLocal:true});
   salvar();desenharCadastrosSecretaria();
+  if(window.VitaLinkClinicaAPI&&VitaLinkClinicaAPI.configured()){
+    VitaLinkClinicaAPI.criarPacienteSecretaria({nome:chegada.nome,nascimento:chegada.nasc||null,telefone:chegada.tel||null,cep:chegada.cep||null,rua:chegada.rua||null,numero:chegada.numero||null,bairro:chegada.bairro||null,cidade:chegada.cidade||null,uf:chegada.uf||null,identificador:chegada.codigoPaciente||null})
+      .then(r=>VitaLinkClinicaAPI.registrarChegada(r.patient.id,chegada.status))
+      .then(r=>{chegada.serverId=r.chegada.id;salvar()}).catch(()=>{});
+  }
   return chegada;
 }
 function atualizarContadoresSecretaria(){
@@ -2335,6 +2340,21 @@ salvar();
 function desenharRestrito(){const el=$("listaRestrito");if(!el||!pacienteAtual)return;if(!Array.isArray(pacienteAtual.registroRestrito))pacienteAtual.registroRestrito=[];el.innerHTML=pacienteAtual.registroRestrito.length?pacienteAtual.registroRestrito.map(r=>`<div class="relato"><span class="tag">${esc(r.quando)} · ${esc(r.autor)}</span><p class="abnt">${esc(r.texto)}</p></div>`).join(""):'<p class="muted">Nenhum registro restrito ainda.</p>'}
 setInterval(()=>{if(pacienteAtual&&$("listaRestrito")&&!$("secInicio").classList.contains("oculto"))desenharRestrito()},1500);
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnSalvarRestrito"){const t=$("registroRestritoTexto").value.trim();if(!t||!pacienteAtual)return;if(!Array.isArray(pacienteAtual.registroRestrito))pacienteAtual.registroRestrito=[];pacienteAtual.registroRestrito.unshift({quando:agora(),autor:identidadeAtual(),texto:t});$("registroRestritoTexto").value="";registrar("Salvou registro restrito","Registro restrito separado do prontuário compartilhável; secretaria sem acesso.",pacienteAtual.nome,{somenteLocal:true});salvar();desenharRestrito()}});
+
+async function sincronizarFilaServidor(){
+  if(!window.VitaLinkClinicaAPI||!VitaLinkClinicaAPI.configured()||!localStorage.getItem("vitalink-clinica-token"))return;
+  try{
+    const r=await VitaLinkClinicaAPI.chegadas();
+    (r.chegadas||[]).forEach(a=>{
+      const nome=(a.patients&&a.patients.nome)||a.nome||"Paciente";
+      const ex=db.chegadasSecretaria.find(c=>String(c.serverId||c.id)===String(a.id));
+      const dados={id:a.id,serverId:a.id,nome,codigoPaciente:(a.patients&&a.patients.identificador)||"",status:a.status,chegadaEmISO:a.chegada_em,dataChegada:dataLocalISO(a.chegada_em),horaChegada:horaLocalISO(a.chegada_em)};
+      if(ex)Object.assign(ex,dados);else db.chegadasSecretaria.push(dados);
+    });
+    salvar();desenharCadastrosSecretaria();
+  }catch(e){}
+}
+setInterval(sincronizarFilaServidor,5000);
 </script>
 </body>
 </html>
