@@ -951,7 +951,7 @@ function voltarParaOrigem(origem){
   if(origem.tela==="registro"){mostrarRegistro();return}
   if(origem.tela==="solicitacoes"){mostrarSolicitacoes();return}
   if(origem.tela==="inicial"){voltarParaTelaInicial();return}
-  mostrarPacientes({restaurarPosicao:true});
+  mostrarPacientes({restaurarPosicao:true});desenharCadastrosSecretaria();
 }
 function capturarPosicaoLista(pacienteId){
   posicaoLista={scroll:window.scrollY,busca:$("buscaPaciente").value,
@@ -1039,7 +1039,7 @@ function entrar(nome,clinica,profissao){
   mesclarEntradasSecretaria();
   if(!usaApi())limparRegistrosAntigos(db.registroExclusaoAutomaticaDias);
   registrar("Entrou no aplicativo","Acesso do profissional da saúde. Profissão: "+profissaoAtual+".","",{somenteLocal:usaApi()});
-  mostrarPacientes();salvar();reiniciarInatividade();
+  mostrarPacientes();desenharCadastrosSecretaria();salvar();reiniciarInatividade();
 }
 function dadosAdministrativosPaciente(origem){
   const entrada=origem&&origem.fichaEntrada?origem.fichaEntrada:{};
@@ -1491,7 +1491,7 @@ $("btnContinuarSessao").onclick=()=>{
     $("areaSecretaria").classList.add("oculto");
     $("areaMedico").classList.remove("oculto");
     aplicarAbaSecretaria();
-    mostrarPacientes({restaurarPosicao:true});
+    mostrarPacientes({restaurarPosicao:true});desenharCadastrosSecretaria();
   }
 };
 $("btnQrLogin").onclick=()=>abrirQr("Entrar com QR Code","QR alternativo de entrada, não obrigatório. No protótipo é simulação: feche e entre com nome curto, profissão e código.",false);
@@ -1630,7 +1630,7 @@ function abrirPaciente(id,opcoes={}){
   if(!opcoes.semRegistrar)registrar("Abriu paciente","Abriu o prontuário.",pacienteAtual.nome);
   desenharPaciente();window.scrollTo(0,opcoes.restaurarScroll||0);
 }
-$("btnVoltarPacientes").onclick=()=>mostrarPacientes({restaurarPosicao:true});
+$("btnVoltarPacientes").onclick=()=>mostrarPacientes({restaurarPosicao:true});desenharCadastrosSecretaria();
 $("btnExcluirPaciente").onclick=()=>{if(pacienteAtual)pedirExcluirPaciente(pacienteAtual.id)};
 document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#menuPaciente button").forEach(x=>x.classList.toggle("ativo",x.dataset.alvo===b.dataset.alvo));
