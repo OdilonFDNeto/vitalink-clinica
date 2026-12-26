@@ -490,9 +490,18 @@ function ocultarCodigo(){
   btn.setAttribute("aria-label","Mostrar código profissional");
   btn.title="Mostrar código";
 }
+function normalizarNomeCurto(valor){
+  return String(valor||"").trim().replace(/\s*\.\s*/g,". ").replace(/\s+/g," ").split(" ").filter(Boolean).map(palavra=>{
+    const minuscula=palavra.toLocaleLowerCase("pt-BR");
+    if(minuscula==="dr"||minuscula==="dr.")return "Dr.";
+    if(minuscula==="dra"||minuscula==="dra.")return "Dra.";
+    return minuscula.charAt(0).toLocaleUpperCase("pt-BR")+minuscula.slice(1);
+  }).join(" ");
+}
 function entrar(nome,clinica){
   ocultarCodigo();sessaoAtiva=true;$("sessaoPreservada").classList.add("oculto");
-  db.medico=nome||$("nomeCurto").value.trim()||"Dr. Exemplo";
+  db.medico=normalizarNomeCurto(nome||$("nomeCurto").value)||"Dr. Exemplo";
+  $("nomeCurto").value=db.medico;
   if($("codigo").value.trim())codigoSessao=$("codigo").value.trim();
   if($("lembrar").checked){try{localStorage.setItem("vitalink-clinica-medico",db.medico)}catch(e){}}
   $("medicoNome").textContent=db.medico;
@@ -519,7 +528,8 @@ $("codigo").addEventListener("blur",e=>{
   ocultarCodigo();
 });
 $("btnEntrar").onclick=async()=>{
-  const nome=$("nomeCurto").value.trim(),codigo=$("codigo").value.trim();
+  const nome=normalizarNomeCurto($("nomeCurto").value),codigo=$("codigo").value.trim();
+  $("nomeCurto").value=nome;
   if(!nome||!codigo){alert("Informe nome curto e código profissional.");return}
   if(usaApi()){
     $("btnEntrar").disabled=true;$("btnEntrar").textContent="ENTRANDO...";

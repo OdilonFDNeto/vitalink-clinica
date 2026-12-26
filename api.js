@@ -3,6 +3,20 @@ window.VitaLinkClinicaAPI = (() => {
   const cfg = window.VITALINK_CLINICA_CONFIG || {};
   const base = (cfg.API_BASE || "").replace(/\/$/, "");
   const token = () => localStorage.getItem("vitalink-clinica-token") || "";
+  // Aceita variações de digitação do nome curto: "Dr.Exemplo", "dr exemplo",
+  // "DR.  EXEMPLO" e espaços a mais viram "Dr. Exemplo" antes de enviar.
+  const normalizeNomeCurto = (value) => String(value || "")
+    .trim()
+    .replace(/\s*\.\s*/g, ". ").replace(/\s+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => {
+      const lower = word.toLocaleLowerCase("pt-BR");
+      if (lower === "dr" || lower === "dr.") return "Dr.";
+      if (lower === "dra" || lower === "dra.") return "Dra.";
+      return lower.charAt(0).toLocaleUpperCase("pt-BR") + lower.slice(1);
+    })
+    .join(" ");
   async function call(path, options = {}) {
     if (!base) throw new Error("Servidor da clínica ainda não configurado (demonstração local).");
     const res = await fetch(base + path, {
@@ -15,8 +29,10 @@ window.VitaLinkClinicaAPI = (() => {
   }
   return {
     configured: () => !!base,
+    normalizeNomeCurto,
     login: async (nomeCurto, codigo) => {
-      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto, nome_curto: nomeCurto, codigo }) });
+      const nomeNormalizado = normalizeNomeCurto(nomeCurto);
+      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto: nomeNormalizado, nome_curto: nomeNormalizado, codigo: String(codigo || "").trim() }) });
       localStorage.setItem("vitalink-clinica-token", data.token);
       return data;
     },
