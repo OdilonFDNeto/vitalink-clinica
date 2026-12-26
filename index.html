@@ -99,6 +99,22 @@ button.olhinho[aria-pressed="true"] .risco{display:block}
 .qr i{background:#fff}.qr i.p{background:#10222e}
 .aviso{background:#fff8e1;border:1.5px solid #e3c86b;border-radius:10px;padding:10px 12px;font-size:.85rem;margin:12px auto;max-width:980px}
 .oculto{display:none!important}
+.resumo-rapido{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mini-card{border:1.5px solid var(--borda);border-radius:10px;padding:11px;background:#fbfdfd}
+.mini-card h4{margin:0 0 6px;color:var(--azul);font-size:.8rem;letter-spacing:.03em}
+.mini-card p,.mini-card li{font-size:.88rem;line-height:1.45}
+.mini-card ul{margin:0;padding-left:18px}
+.tres-blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}
+.bloco-origem{border:1.5px solid var(--borda);border-radius:10px;padding:11px;background:#fff}
+.bloco-origem h4{margin:0 0 8px;color:var(--azul);font-size:.85rem}
+.bloco-origem ul{margin:0;padding-left:18px;font-size:.87rem;line-height:1.5}
+.selo{display:inline-block;border-radius:20px;padding:2px 9px;font-size:.72rem;font-weight:700;margin:2px 4px 2px 0;border:1.5px solid}
+.selo.paciente{background:#eef7f2;color:#075f49;border-color:var(--verde)}
+.selo.laboratorio{background:#eaf2f7;color:var(--azul);border-color:var(--azul3)}
+.selo.medico{background:#fff4d6;color:#6d5200;border-color:#d9a400}
+.selo.pendente{background:#fff;color:var(--vermelho);border-color:var(--vermelho)}
+.selo.revisado{background:#eef7f2;color:#075f49;border-color:var(--verde)}
+.nota-rapida{border:1.5px solid var(--borda);border-radius:10px;padding:12px;margin:12px 0;background:#fbfdfd}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
 td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
 </style>
@@ -190,7 +206,36 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
     <section class="card" id="secInicio">
       <h2>INÍCIO</h2>
+      <h3>RESUMO RÁPIDO DA CONSULTA</h3>
+      <div class="resumo-rapido" id="resumoRapido"></div>
+      <h3>ÚLTIMAS EVOLUÇÕES</h3>
+      <div id="ultimasEvolucoes"></div>
+      <div class="nota-rapida">
+        <h3 style="margin-top:0">NOTA CLÍNICA RÁPIDA</h3>
+        <div class="linha">
+          <div><label for="notaModelo">Modelo simples</label>
+            <select id="notaModelo">
+              <option value="consulta">Consulta</option>
+              <option value="retorno">Retorno</option>
+              <option value="evolucao">Evolução</option>
+              <option value="interpretacao">Interpretação de exame</option>
+            </select>
+          </div>
+          <div class="fixo"><button type="button" class="claro" id="btnUsarModeloNota">Usar modelo</button></div>
+        </div>
+        <label for="notaTexto" style="margin-top:10px">Texto livre da nota</label>
+        <textarea id="notaTexto" rows="5" spellcheck="true" lang="pt-BR" placeholder="Escreva a nota do médico. O rascunho é guardado automaticamente neste aparelho."></textarea>
+        <p class="muted" id="notaRascunhoStatus" aria-live="polite">Nenhum rascunho guardado.</p>
+        <div class="botoes">
+          <button type="button" class="verde" id="btnSalvarNota">Salvar nota assinada</button>
+          <button type="button" class="claro" id="btnLimparRascunhoNota">Limpar rascunho</button>
+        </div>
+        <div id="listaNotasClinicas"></div>
+      </div>
+      <h3>RESUMO EM TRÊS BLOCOS</h3>
+      <div class="tres-blocos" id="resumoTresBlocos"></div>
       <h3>RESUMO DO QUADRO CLÍNICO</h3>
+      <div id="resumoSelo"></div>
       <p class="abnt" id="resumoCurto"></p>
       <p class="abnt oculto" id="resumoCompleto"></p>
       <div class="botoes">
@@ -274,6 +319,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
         <div><label>TIPO DE EXAME</label><select id="filtroTipo"><option value="">Todos</option></select></div>
         <div><label>MÉDICO SOLICITANTE</label><select id="filtroMedico"><option value="">Todos</option></select></div>
         <div><label>BUSCAR</label><input id="filtroBusca" placeholder="Buscar exame"></div>
+        <div><label>SITUAÇÃO</label><select id="filtroSituacao"><option value="">Todos</option><option value="pendente">Pendente de revisão</option><option value="revisado">Revisado</option></select></div>
         <div><label>ORDEM POR DATA</label><select id="filtroOrdem"><option value="desc">Mais recente primeiro</option><option value="asc">Mais antiga primeiro</option></select></div>
       </div>
       <div class="pastas" id="pastas"></div>
@@ -454,6 +500,54 @@ function salvar(){try{localStorage.setItem("vitalink-clinica-demo",JSON.stringif
 if(!Array.isArray(db.auditoria))db.auditoria=(db.registro||[]).map(r=>({quando:r.quando,medico:"—",acao:"Solicitação entre médicos",paciente:"",detalhe:r.texto}));
 if(!Array.isArray(db.qrs))db.qrs=[];
 db.pacientes.forEach(p=>{if(!p.responsavel)p.responsavel="Dr. Exemplo";if(!Array.isArray(p.resumoVersoes))p.resumoVersoes=[];(p.relatos||[]).forEach(r=>{if(!Array.isArray(r.versoes))r.versoes=[]})});
+/* CORREÇÕES DA IA MÉDICA: autoria, resumo rápido, nota rápida e pendências */
+function garantirCamposClinicos(p){
+  if(!p)return p;
+  if(!Array.isArray(p.diario))p.diario=[];
+  if(!Array.isArray(p.relatos))p.relatos=[];
+  if(!Array.isArray(p.exames))p.exames=[];
+  if(!Array.isArray(p.notasClinicas))p.notasClinicas=[];
+  if(!Array.isArray(p.pendencias))p.pendencias=[];
+  if(!Array.isArray(p.problemasAtivos)){
+    const nome=String(p.nome||"").toLowerCase();
+    p.problemasAtivos=nome.includes("maria exemplo")?["Hipertensão arterial","Dor lombar crônica"]
+      :nome.includes("joão exemplo")||nome.includes("joao exemplo")?["Diabetes tipo 2","Acompanhamento cardiológico"]
+      :nome.includes("ana exemplo")?["Acompanhamento pediátrico de rotina"]
+      :p.resumoCurto?[p.resumoCurto]:["Em acompanhamento — confirmar na consulta"];
+  }
+  if(!p.rascunhoNota||typeof p.rascunhoNota!=="object")p.rascunhoNota={texto:"",modelo:"consulta",quando:""};
+  p.diario.forEach(d=>{d.autoria=d.autoria||"paciente";d.estado=d.estado||"assinado";d.autor=d.autor||"Paciente"});
+  p.relatos.forEach(r=>{r.autoria=r.autoria||"paciente";r.estado=r.estado||"assinado";r.autor=r.autor||"Paciente";if(!Array.isArray(r.versoes))r.versoes=[]});
+  p.notasClinicas.forEach(n=>{n.autoria="medico";n.estado=n.estado||"assinado";n.autor=n.autor||p.responsavel||"Dr. Exemplo"});
+  p.exames.forEach((e,i)=>{
+    e.autoria=e.autoria||"laboratorio";e.estado=e.estado||"assinado";
+    if(typeof e.pendenteRevisao!=="boolean")e.pendenteRevisao=(i===0&&e.itens&&e.itens.length>0);
+    (e.itens||[]).forEach(it=>{it.autoria=it.autoria||"laboratorio";it.estado=it.estado||"assinado";it.data=it.data||e.data});
+    if(e.interpretacao){e.interpretacao.autoria="medico";e.interpretacao.estado=e.interpretacao.estado||"assinado"}
+  });
+  return p;
+}
+db.pacientes.forEach(garantirCamposClinicos);
+const ROTULO_AUTORIA={paciente:"Registrado pelo paciente",laboratorio:"Documento do laboratório",medico:"Nota do médico"};
+function seloAutoria(autoria,data,estado,autor){
+  const tipo=ROTULO_AUTORIA[autoria]?autoria:"medico";
+  const partes=[ROTULO_AUTORIA[tipo]];
+  if(autor)partes.push(autor);
+  if(data)partes.push(/^\d{4}-\d{2}-\d{2}$/.test(data)?fmtData(data):data);
+  if(estado)partes.push(estado);
+  return `<span class="selo ${tipo}">${esc(partes.join(" · "))}</span>`;
+}
+function pendenciasDoPaciente(p){
+  const deExames=(p.exames||[]).filter(e=>e.pendenteRevisao).map(e=>"Revisar exame: "+e.titulo+" ("+fmtData(e.data)+")");
+  return [...(p.pendencias||[]),...deExames];
+}
+function evolucoesDoPaciente(p){
+  const itens=[];
+  (p.notasClinicas||[]).forEach(n=>itens.push({data:n.data||"",titulo:n.titulo||"Nota clínica",texto:n.texto,autoria:"medico",estado:n.estado||"assinado",autor:n.autor}));
+  (p.diario||[]).forEach(d=>itens.push({data:d.data||"",titulo:d.titulo,texto:d.texto,autoria:d.autoria||"paciente",estado:d.estado||"assinado",autor:d.autor}));
+  (p.relatos||[]).forEach(r=>itens.push({data:r.data||"",titulo:r.titulo,texto:r.texto,autoria:r.autoria||"paciente",estado:r.estado||"assinado",autor:r.autor}));
+  return itens.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+}
 (db.solicitacoes||[]).forEach(x=>{if(x.status==="liberado"&&!x.validoAte)x.validoAte=new Date(Date.now()+7*864e5).toISOString()});
 function agora(){return new Date().toLocaleString("pt-BR")}
 function registrar(acao,detalhe,paciente){
@@ -502,16 +596,17 @@ function conteudoDemonstracao(nome){
     tel:"(19) 90000-0000",rua:"Rua de Demonstração",numero:"100",sangue:"Não informado",alergias:"Nenhuma conhecida",meds:"Nenhum informado",
     resumoCurto:"Paciente fictício de demonstração, em acompanhamento na clínica.",
     resumoCompleto:"Paciente fictício criado só para demonstrar o VitaLink para clínica, com INÍCIO, FICHA, DIÁRIO, RELATO e EXAMES. Nenhum dado real.",
+    problemasAtivos:["Em acompanhamento na clínica"],pendencias:[],notasClinicas:[],rascunhoNota:{texto:"",modelo:"consulta",quando:""},
     circulo:[{area:"Clínico geral",medico:"Dr. Exemplo"},{area:"Cardiologia",medico:"Dra. Exemplo Coração"}],
-    diario:[{id:1,patologia:"Outras",titulo:"Anotação de demonstração",data:"2026-12-20",texto:"Registro fictício de demonstração no diário do paciente."}],
-    relatos:[{id:1,data:"2026-12-10",titulo:"Primeira consulta",texto:"Consulta fictícia de demonstração. O relato fica organizado por data, com edição e versões anteriores guardadas.",versoes:[]}],
-    exames:[{id:1,titulo:"Eletrocardiograma",tipo:"Eletrocardiograma",data:"2026-12-01",medico:"Dra. Exemplo Coração",itens:[{nome:"Traçado do eletrocardiograma",img:exameImg("Eletrocardiograma",["Paciente fictício","Demonstração"])},{nome:"Laudo (PDF original)",img:exameImg("Laudo do eletrocardiograma",["Laudo inteiro, sem recorte — demonstração"])}]}]
+    diario:[{id:1,patologia:"Outras",titulo:"Anotação de demonstração",data:"2026-12-20",texto:"Registro fictício de demonstração no diário do paciente.",autoria:"paciente",estado:"assinado",autor:"Paciente"}],
+    relatos:[{id:1,data:"2026-12-10",titulo:"Primeira consulta",texto:"Consulta fictícia de demonstração. O relato fica organizado por data, com edição e versões anteriores guardadas.",versoes:[],autoria:"paciente",estado:"assinado",autor:"Paciente"}],
+    exames:[{id:1,titulo:"Eletrocardiograma",tipo:"Eletrocardiograma",data:"2026-12-01",medico:"Dra. Exemplo Coração",pendenteRevisao:true,itens:[{nome:"Traçado do eletrocardiograma",img:exameImg("Eletrocardiograma",["Paciente fictício","Demonstração"])},{nome:"Laudo (PDF original)",img:exameImg("Laudo do eletrocardiograma",["Laudo inteiro, sem recorte — demonstração"])}]}]
   };
 }
 function pacienteDoServidor(sp){
   const achado=db.pacientes.find(x=>nomeBase(x.nome)===nomeBase(sp.nome));
   const local=achado||conteudoDemonstracao(sp.nome);
-  return {...local,id:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
+  return garantirCamposClinicos({...local,id:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
     rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",
     sangue:local.sangue||"Não informado",alergias:local.alergias||"Nenhuma conhecida",meds:local.meds||"Nenhum informado",
     resumoCurto:sp.resumo_curto||local.resumoCurto||"Resumo ainda não preenchido.",
@@ -521,7 +616,7 @@ function pacienteDoServidor(sp){
     diario:(local.diario&&local.diario.length)?local.diario:conteudoDemonstracao(sp.nome).diario,
     relatos:(local.relatos&&local.relatos.length)?local.relatos:conteudoDemonstracao(sp.nome).relatos,
     exames:(local.exames&&local.exames.length)?local.exames:conteudoDemonstracao(sp.nome).exames,
-    excluido:sp.archived_at?{motivo:MOTIVO_ROTULO[sp.archive_reason]||sp.archive_reason||"Terminou",data:sp.archived_at,por:"Médico"}:undefined};
+    excluido:sp.archived_at?{motivo:MOTIVO_ROTULO[sp.archive_reason]||sp.archive_reason||"Terminou",data:sp.archived_at,por:"Médico"}:undefined});
 }
 async function carregarPacientesServidor(){
   const data=await API.patients();
@@ -693,7 +788,8 @@ $("btnSalvarPaciente").onclick=async()=>{
     return;
   }
   const p={id:Date.now(),nome,nasc:$("npNasc").value,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
-    resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[]};
+    resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[],
+    problemasAtivos:["Em acompanhamento — confirmar na consulta"],pendencias:[],notasClinicas:[],rascunhoNota:{texto:"",modelo:"consulta",quando:""}};
   p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");abrirPaciente(p.id);
 };
 let pacienteParaExcluir=null;
@@ -759,8 +855,86 @@ document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#menuPaciente button").forEach(x=>x.classList.toggle("ativo",x.dataset.alvo===b.dataset.alvo));
   $(b.dataset.alvo).scrollIntoView({behavior:"smooth",block:"start"});
 });
+function desenharInicioClinico(){
+  const p=garantirCamposClinicos(pacienteAtual);if(!p)return;
+  const pendencias=pendenciasDoPaciente(p);
+  const listaHtml=itens=>itens.length?`<ul>${itens.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma pendência.</p>';
+  $("resumoRapido").innerHTML=`
+    <div class="mini-card"><h4>ALERGIAS</h4><p>${esc(p.alergias||"Não informado")}</p></div>
+    <div class="mini-card"><h4>REMÉDIOS EM USO</h4><p>${esc(p.meds||"Não informado")}</p></div>
+    <div class="mini-card"><h4>PROBLEMAS ATIVOS</h4>${listaHtml(p.problemasAtivos)}</div>
+    <div class="mini-card"><h4>PENDÊNCIAS (${pendencias.length})</h4>${listaHtml(pendencias)}</div>`;
+  const evolucoes=evolucoesDoPaciente(p).slice(0,3);
+  $("ultimasEvolucoes").innerHTML=evolucoes.length?evolucoes.map(e=>`
+    <div class="relato">${seloAutoria(e.autoria,e.data,e.estado,e.autor)}<b>${esc(e.titulo)}</b>
+    <p class="abnt previa">${esc(e.texto)}</p></div>`).join("")
+    :'<p class="muted">Nenhuma evolução registrada ainda.</p>';
+  const doPaciente=[...(p.diario||[]).map(d=>({titulo:d.titulo,data:d.data,autoria:d.autoria,estado:d.estado,autor:d.autor})),
+    ...(p.relatos||[]).map(r=>({titulo:r.titulo,data:r.data,autoria:r.autoria,estado:r.estado,autor:r.autor}))]
+    .sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5);
+  const documentos=[...(p.exames||[])].sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5);
+  const doMedico=[...(p.notasClinicas||[]).map(n=>({titulo:n.titulo||"Nota clínica",data:n.data,estado:n.estado,autor:n.autor})),
+    ...(p.exames||[]).filter(e=>e.interpretacao).map(e=>({titulo:"Interpretação: "+e.titulo,data:e.interpretacao.data,estado:e.interpretacao.estado,autor:e.interpretacao.autor}))]
+    .sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,5);
+  const bloco=(titulo,itens,autoriaPadrao)=>`<div class="bloco-origem"><h4>${titulo}</h4>${itens.length?`<ul>${itens.map(x=>`<li>${esc(x.titulo)}<br>${seloAutoria(x.autoria||autoriaPadrao,x.data,x.estado,x.autor)}${x.pendenteRevisao?'<span class="selo pendente">Pendente de revisão</span>':""}</li>`).join("")}</ul>`:'<p class="muted">Nada registrado.</p>'}</div>`;
+  $("resumoTresBlocos").innerHTML=
+    bloco("1. REGISTRADO PELO PACIENTE",doPaciente,"paciente")+
+    bloco("2. DOCUMENTOS DE TERCEIROS",documentos,"laboratorio")+
+    bloco("3. REGISTROS DO MÉDICO",doMedico,"medico");
+  $("resumoSelo").innerHTML=seloAutoria("medico",p.resumoAtualizadoEm||"",p.resumoVersoes&&p.resumoVersoes.length?"corrigido":"assinado",p.responsavel);
+  $("listaNotasClinicas").innerHTML=(p.notasClinicas||[]).length?"<h3>NOTAS DO MÉDICO</h3>"+[...p.notasClinicas]
+    .sort((a,b)=>String(b.data).localeCompare(String(a.data))).map(n=>`
+    <div class="relato">${seloAutoria("medico",n.data,n.estado,n.autor)}<b>${esc(n.titulo||"Nota clínica")}</b>
+    <p class="abnt">${esc(n.texto)}</p></div>`).join(""):'<p class="muted">Nenhuma nota clínica salva ainda.</p>';
+  if(document.activeElement!==$("notaTexto")){
+    $("notaTexto").value=p.rascunhoNota.texto||"";
+    $("notaModelo").value=p.rascunhoNota.modelo||"consulta";
+  }
+  $("notaRascunhoStatus").textContent=p.rascunhoNota.texto
+    ?"Rascunho guardado automaticamente"+(p.rascunhoNota.quando?" às "+p.rascunhoNota.quando:"")+". Estado: rascunho."
+    :"Nenhum rascunho guardado.";
+}
+const MODELOS_NOTA={
+  consulta:"Queixa principal:\nHistória:\nExame físico:\nAvaliação:\nPlano:",
+  retorno:"Retorno:\nComo passou desde a última consulta:\nExames revisados:\nAvaliação:\nPlano:",
+  evolucao:"Evolução:\nSintomas hoje:\nMudanças no tratamento:\nPlano:",
+  interpretacao:"Interpretação do exame:\nExame e laudo revisados:\nO que o resultado significa para este paciente:\nConduta:"
+};
+function guardarRascunhoNota(){
+  const p=pacienteAtual;if(!p)return;
+  garantirCamposClinicos(p);
+  p.rascunhoNota={texto:$("notaTexto").value,modelo:$("notaModelo").value,quando:new Date().toLocaleTimeString("pt-BR")};
+  salvar();
+  $("notaRascunhoStatus").textContent=p.rascunhoNota.texto
+    ?"Rascunho guardado automaticamente às "+p.rascunhoNota.quando+". Estado: rascunho."
+    :"Nenhum rascunho guardado.";
+}
+$("notaTexto").addEventListener("input",guardarRascunhoNota);
+$("notaModelo").addEventListener("change",guardarRascunhoNota);
+$("btnUsarModeloNota").onclick=()=>{
+  const modelo=MODELOS_NOTA[$("notaModelo").value]||MODELOS_NOTA.consulta;
+  if($("notaTexto").value.trim()&&!confirm("Trocar o texto atual pelo modelo escolhido? O rascunho atual será substituído."))return;
+  $("notaTexto").value=modelo;guardarRascunhoNota();$("notaTexto").focus();
+};
+$("btnLimparRascunhoNota").onclick=()=>{
+  if($("notaTexto").value.trim()&&!confirm("Limpar o rascunho da nota?"))return;
+  $("notaTexto").value="";guardarRascunhoNota();
+};
+$("btnSalvarNota").onclick=()=>{
+  const p=pacienteAtual;if(!p)return;
+  const texto=$("notaTexto").value.trim();
+  if(!texto){alert("Escreva a nota antes de salvar.");return}
+  garantirCamposClinicos(p);
+  const rotulo=$("notaModelo").selectedOptions[0].textContent;
+  p.notasClinicas.push({id:Date.now(),data:hoje(),titulo:"Nota clínica — "+rotulo,texto,
+    autoria:"medico",estado:"assinado",autor:db.medico||p.responsavel});
+  p.rascunhoNota={texto:"",modelo:$("notaModelo").value,quando:""};
+  $("notaTexto").value="";
+  registrar("Salvou nota clínica","Nota do médico assinada: "+rotulo+".",p.nome);
+  salvar();desenharInicioClinico();
+};
 function desenharPaciente(){
-  const p=pacienteAtual;
+  const p=garantirCamposClinicos(pacienteAtual);
   $("pacNome").textContent=p.nome;
   $("pacMeta").textContent=[idade(p.nasc),p.nasc?"nasc. "+fmtData(p.nasc):"",p.tel].filter(Boolean).join(" · ");
   $("resumoCurto").textContent=p.resumoCurto;
@@ -778,7 +952,7 @@ function desenharPaciente(){
     p.circulo.splice(+b.dataset.removerCirculo,1);
     registrar("Removeu médico do círculo",c.area+": "+c.medico+".",p.nome);salvar();desenharPaciente();
   });
-  desenharFicha();desenharDiario();desenharRelatos();desenharFiltros();desenharPastas();
+  desenharInicioClinico();desenharFicha();desenharDiario();desenharRelatos();desenharFiltros();desenharPastas();
 }
 $("btnLerResumo").onclick=()=>{
   const aberto=$("resumoCompleto").classList.toggle("oculto")===false;
@@ -800,7 +974,7 @@ $("btnSalvarResumo").onclick=()=>{
     p.resumoVersoes.unshift({quando:agora(),medico:db.medico,curto:p.resumoCurto,completo:p.resumoCompleto});
     registrar("Editou resumo","Versão anterior do resumo guardada.",p.nome);
   }
-  p.resumoCurto=$("edResumoCurto").value;p.resumoCompleto=$("edResumoCompleto").value;
+  p.resumoCurto=$("edResumoCurto").value;p.resumoCompleto=$("edResumoCompleto").value;p.resumoAtualizadoEm=hoje();
   salvar();$("formResumo").classList.add("oculto");desenharPaciente();
 };
 $("btnVersoesResumo").onclick=()=>{
@@ -814,7 +988,7 @@ $("btnVersoesResumo").onclick=()=>{
 /* FICHA */
 function desenharFicha(){
   const p=pacienteAtual;
-  $("fichaLeitura").innerHTML=`<table>
+  $("fichaLeitura").innerHTML=seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente")+`<table>
    <tr><th>Nome</th><td>${esc(p.nome)}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
    <tr><th>Endereço</th><td colspan="3">${esc(p.rua||"—")}${p.numero?", nº "+esc(p.numero):", S/N"}</td></tr>
    <tr><th>Tipo sanguíneo</th><td>${esc(p.sangue||"—")}</td><th>Alergias</th><td>${esc(p.alergias||"—")}</td></tr>
@@ -830,7 +1004,7 @@ $("btnCancelarFicha").onclick=()=>$("formFicha").classList.add("oculto");
 $("formFicha").onsubmit=e=>{
   e.preventDefault();const p=pacienteAtual;
   p.nome=$("fNome").value;p.tel=$("fTel").value;p.rua=$("fRua").value;p.numero=$("fNumero").value.trim()||"S/N";
-  p.sangue=$("fSangue").value;p.alergias=$("fAlergias").value;p.meds=$("fMeds").value;
+  p.sangue=$("fSangue").value;p.alergias=$("fAlergias").value;p.meds=$("fMeds").value;p.fichaAtualizadaEm=hoje();
   registrar("Editou ficha","Dados da ficha atualizados.",p.nome);salvar();$("formFicha").classList.add("oculto");desenharPaciente();
 };
 
@@ -838,7 +1012,7 @@ $("formFicha").onsubmit=e=>{
 function desenharDiario(){
   const lista=[...pacienteAtual.diario].sort((a,b)=>b.data.localeCompare(a.data));
   $("listaDiario").innerHTML=lista.map(d=>`
-   <div class="relato"><span class="tag">${esc(d.patologia)} · ${fmtData(d.data)}</span>
+   <div class="relato"><span class="tag">${esc(d.patologia)} · ${fmtData(d.data)}</span> ${seloAutoria(d.autoria||"paciente",d.data,d.estado||"assinado",d.autor)}
    <b>${esc(d.titulo)}</b><p class="abnt">${esc(d.texto)}</p>
    <div class="botoes"><button class="claro" data-ed-diario="${d.id}">EDITAR</button><button class="claro" data-ex-diario="${d.id}">EXCLUIR</button></div></div>`).join("")
    ||'<p class="muted">Nenhuma anotação ainda.</p>';
@@ -856,18 +1030,19 @@ function desenharDiario(){
 $("btnSalvarDiario").onclick=()=>{
   if(!$("dTitulo").value.trim()||!$("dTexto").value.trim()){alert("Informe título e anotação.");return}
   const dados={patologia:$("dPatologia").value,titulo:$("dTitulo").value.trim(),data:$("dData").value||hoje(),texto:$("dTexto").value.trim()};
-  if(editandoDiario){Object.assign(pacienteAtual.diario.find(x=>x.id===editandoDiario),dados);editandoDiario=null;$("btnSalvarDiario").textContent="Salvar anotação"}
-  else pacienteAtual.diario.push({id:Date.now(),...dados});
-  registrar("Editou diário","Anotação salva: "+dados.titulo+".",pacienteAtual.nome);$("dTitulo").value="";$("dTexto").value="";salvar();desenharDiario();
+  if(editandoDiario){const registro=pacienteAtual.diario.find(x=>x.id===editandoDiario);Object.assign(registro,dados,{estado:"corrigido",corrigidoPor:db.medico});editandoDiario=null;$("btnSalvarDiario").textContent="Salvar anotação"}
+  else pacienteAtual.diario.push({id:Date.now(),...dados,autoria:"medico",estado:"assinado",autor:db.medico});
+  registrar("Editou diário","Anotação salva: "+dados.titulo+".",pacienteAtual.nome);$("dTitulo").value="";$("dTexto").value="";salvar();desenharDiario();desenharInicioClinico();
 };
 $("btnAnexar").onclick=()=>$("arquivoAnexo").click();
 $("arquivoAnexo").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const data=$("dataAnexo").value||hoje();
   pacienteAtual.exames.push({id:Date.now(),titulo:f.name.replace(/\.[^.]+$/,""),tipo:"Outro",data,medico:db.medico,
-    itens:[{nome:f.name,img:exameImg("Documento anexado",[f.name,"Data: "+fmtData(data),"Protótipo: arquivo não enviado a servidor"])}]});
+    autoria:"laboratorio",estado:"assinado",pendenteRevisao:true,
+    itens:[{nome:f.name,autoria:"laboratorio",estado:"assinado",data,img:exameImg("Documento anexado",[f.name,"Data: "+fmtData(data),"Protótipo: arquivo não enviado a servidor"])}]});
   $("anexoInfo").textContent="Anexado em EXAMES: "+f.name+" ("+fmtData(data)+").";
-  registrar("Anexou documento",f.name+" entrou em EXAMES.",pacienteAtual.nome);salvar();desenharFiltros();desenharPastas();desenharPacienteContagem();
+  registrar("Anexou documento",f.name+" entrou em EXAMES.",pacienteAtual.nome);salvar();desenharFiltros();desenharPastas();desenharPacienteContagem();desenharInicioClinico();
 };
 function desenharPacienteContagem(){const p=pacienteAtual;const arquivos=p.exames.reduce((s,e)=>s+e.itens.length,0);
   $("contagemHistorico").textContent=`Histórico completo. Cuidado conectado. ${p.relatos.length} relato(s), ${arquivos} arquivo(s), ${p.exames.length} pasta(s) de exame.`}
@@ -876,7 +1051,7 @@ function desenharPacienteContagem(){const p=pacienteAtual;const arquivos=p.exame
 function desenharRelatos(){
   const lista=[...pacienteAtual.relatos].sort((a,b)=>a.data.localeCompare(b.data));
   $("listaRelatos").innerHTML=lista.map(r=>`
-   <div class="relato"><span class="tag">${fmtData(r.data)}</span> <b>${esc(r.titulo)}</b>
+   <div class="relato"><span class="tag">${fmtData(r.data)}</span> ${seloAutoria(r.autoria||"paciente",r.data,r.estado||"assinado",r.autor)} <b>${esc(r.titulo)}</b>
    <p class="abnt previa" id="relatoTexto${r.id}">${esc(r.texto)}</p>
    <div class="botoes">
      <button class="claro" data-ler-relato="${r.id}">Ler relato completo</button>
@@ -903,8 +1078,9 @@ function desenharRelatos(){
       if(!Array.isArray(r.versoes))r.versoes=[];
       r.versoes.unshift({quando:agora(),medico:db.medico,texto:r.texto});
       registrar("Editou relato","Relato: "+r.titulo+". Versão anterior guardada.",pacienteAtual.nome);
+      r.estado="corrigido";r.corrigidoPor=db.medico;
     }
-    r.texto=novo;salvar();desenharRelatos();
+    r.texto=novo;salvar();desenharRelatos();desenharInicioClinico();
   });
   document.querySelectorAll("[data-ex-relato]").forEach(b=>b.onclick=()=>{
     if(confirm("Excluir este relato? Na versão real, ele some do portal e o original continua guardado no servidor.")){
@@ -920,23 +1096,25 @@ function desenharFiltros(){
   $("filtroTipo").innerHTML='<option value="">Todos</option>'+tipos.map(t=>`<option>${esc(t)}</option>`).join("");
   $("filtroMedico").innerHTML='<option value="">Todos</option>'+medicos.map(m=>`<option>${esc(m)}</option>`).join("");
 }
-["filtroTipo","filtroMedico","filtroBusca","filtroOrdem"].forEach(id=>$(id).addEventListener("input",desenharPastas));
+["filtroTipo","filtroMedico","filtroBusca","filtroSituacao","filtroOrdem"].forEach(id=>$(id).addEventListener("input",desenharPastas));
 function desenharPastas(){
   $("pastaAberta").classList.add("oculto");$("pastas").classList.remove("oculto");
   const ordem=$("filtroOrdem").value;
   const numeradas=[...pacienteAtual.exames].sort((a,b)=>b.data.localeCompare(a.data)).map((e,i)=>({...e,num:i+1}));
+  const busca=$("filtroBusca").value.trim().toLowerCase();
   const lista=numeradas.filter(e=>
     (!$("filtroTipo").value||e.tipo===$("filtroTipo").value)&&
     (!$("filtroMedico").value||e.medico===$("filtroMedico").value)&&
-    e.titulo.toLowerCase().includes($("filtroBusca").value.trim().toLowerCase()))
+    (!$("filtroSituacao").value||($("filtroSituacao").value==="pendente"?e.pendenteRevisao:!e.pendenteRevisao))&&
+    (e.titulo+" "+e.tipo+" "+e.medico).toLowerCase().includes(busca))
     .sort((a,b)=>ordem==="desc"?b.data.localeCompare(a.data):a.data.localeCompare(b.data));
   $("pastas").innerHTML=lista.map(e=>`
    <div class="pasta" data-pasta="${e.id}">
      <span class="num">${e.num}</span>
      ${e.itens.length===0?`<button class="menos" data-apagar-pasta="${e.id}" title="Apagar pasta vazia">−</button>`:""}
      <div class="icone">📁</div><div class="titulo">${esc(e.titulo)}</div>
-     <div class="meta">${fmtData(e.data)}<br>${esc(e.tipo)}<br>Solicitante: ${esc(e.medico)}</div>
-     <div class="cont">Exame e laudo (${e.itens.length})</div>
+     <div class="meta">${fmtData(e.data)}<br>${esc(e.tipo)}<br>Solicitante: ${esc(e.medico)}<br>${seloAutoria(e.autoria||"laboratorio",e.data,e.estado||"assinado")}<br>${e.pendenteRevisao?'<span class="selo pendente">Pendente de revisão</span>':'<span class="selo revisado">Revisado</span>'}</div>
+     <div class="cont">Exame e laudo (${e.itens.length})${e.interpretacao?" · interpretação separada":""}</div>
    </div>`).join("")||'<p class="muted">Nenhuma pasta encontrada.</p>';
   document.querySelectorAll("[data-pasta]").forEach(el=>el.onclick=ev=>{
     if(ev.target.closest("[data-apagar-pasta]"))return;
@@ -957,8 +1135,30 @@ function abrirPasta(id){
    <div class="botoes"><button class="claro" id="btnVoltarPastas">‹ Voltar</button></div>
    <h3>${esc(e.titulo)} — ${fmtData(e.data)}</h3>
    <p class="muted">Solicitante: ${esc(e.medico)} · Tipo: ${esc(e.tipo)} · Laudo original inteiro, sem recorte.</p>
-   ${e.itens.map((it,i)=>`<div class="botoes"><button data-item="${i}">Clique aqui para ver: ${esc(it.nome)}</button></div>`).join("")||'<p class="muted">Pasta vazia, sem arquivo.</p>'}`;
+   <p>${seloAutoria(e.autoria||"laboratorio",e.data,e.estado||"assinado")} ${e.pendenteRevisao?'<span class="selo pendente">Pendente de revisão</span>':'<span class="selo revisado">Revisado</span>'}</p>
+   <div class="botoes"><button type="button" class="${e.pendenteRevisao?"verde":"claro"}" id="btnAlternarRevisao">${e.pendenteRevisao?"Marcar como revisado":"Marcar como pendente de revisão"}</button></div>
+   <h3>EXAME E LAUDO JUNTOS NESTA PASTA</h3>
+   ${e.itens.map((it,i)=>`<div class="botoes"><button data-item="${i}">Clique aqui para ver: ${esc(it.nome)}</button> ${seloAutoria(it.autoria||"laboratorio",it.data||e.data,it.estado||"assinado")}</div>`).join("")||'<p class="muted">Pasta vazia, sem arquivo.</p>'}
+   <div class="nota-rapida">
+     <h3 style="margin-top:0">INTERPRETAÇÃO DO MÉDICO — SEPARADA DO LAUDO</h3>
+     ${e.interpretacao?`${seloAutoria("medico",e.interpretacao.data,e.interpretacao.estado,e.interpretacao.autor)}<p class="abnt">${esc(e.interpretacao.texto)}</p>`:'<p class="muted">Nenhuma interpretação do médico registrada. O laudo original acima não é alterado.</p>'}
+     <label for="interpretacaoTexto">Nova interpretação ou correção</label>
+     <textarea id="interpretacaoTexto" rows="4" spellcheck="true" lang="pt-BR" placeholder="Escreva a interpretação do médico, separada do exame e do laudo."></textarea>
+     <div class="botoes"><button type="button" class="verde" id="btnSalvarInterpretacao">Salvar interpretação assinada</button></div>
+   </div>`;
   $("btnVoltarPastas").onclick=desenharPastas;
+  $("btnAlternarRevisao").onclick=()=>{
+    e.pendenteRevisao=!e.pendenteRevisao;
+    registrar(e.pendenteRevisao?"Marcou exame como pendente":"Revisou exame",e.titulo+" ("+fmtData(e.data)+").",pacienteAtual.nome);
+    salvar();desenharInicioClinico();abrirPasta(e.id);
+  };
+  $("btnSalvarInterpretacao").onclick=()=>{
+    const texto=$("interpretacaoTexto").value.trim();
+    if(!texto){alert("Escreva a interpretação antes de salvar.");return}
+    e.interpretacao={texto,data:hoje(),autoria:"medico",estado:e.interpretacao?"corrigido":"assinado",autor:db.medico||pacienteAtual.responsavel};
+    registrar("Salvou interpretação de exame","Interpretação separada do laudo: "+e.titulo+".",pacienteAtual.nome);
+    salvar();desenharInicioClinico();abrirPasta(e.id);
+  };
   document.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>abrirZoom(e.itens[+b.dataset.item]));
 }
 
