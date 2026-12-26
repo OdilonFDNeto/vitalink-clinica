@@ -1448,6 +1448,7 @@ $("btnEntrar").onclick=async()=>{
     if(!abaSecretariaAtiva()){selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
     if(!nome||!codigo){alert("Informe nome curto e código da secretaria.");return}
     if(nome!=="Secretaria Exemplo"||codigo!=="5678"){alert("Nome ou código da secretaria não confere. Na demonstração: Secretaria Exemplo, código 5678. A senha do médico não entra como secretaria.");return}
+    if(usaApi()){try{await API.login(nome,codigo,"secretaria")}catch(e){alert(e.message||"Não foi possível entrar como secretaria no servidor.");return}}
     entrarSecretaria(nome);
     return;
   }

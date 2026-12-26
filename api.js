@@ -30,9 +30,9 @@ window.VitaLinkClinicaAPI = (() => {
   return {
     configured: () => !!base,
     normalizeNomeCurto,
-    login: async (nomeCurto, codigo) => {
+    login: async (nomeCurto, codigo, area) => {
       const nomeNormalizado = normalizeNomeCurto(nomeCurto);
-      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto: nomeNormalizado, nome_curto: nomeNormalizado, codigo: String(codigo || "").trim() }) });
+      const data = await call("/login", { method: "POST", body: JSON.stringify({ nomeCurto: nomeNormalizado, nome_curto: nomeNormalizado, codigo: String(codigo || "").trim(), area: area || "profissional" }) });
       localStorage.setItem("vitalink-clinica-token", data.token);
       return data;
     },
