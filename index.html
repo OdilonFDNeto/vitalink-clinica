@@ -374,6 +374,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
     <section class="card" id="secInicio">
       <h2>INÍCIO</h2>
+      <p><b id="inicioNomePaciente"></b></p>
       <h3>RESUMO RÁPIDO DA CONSULTA</h3>
       <div class="resumo-rapido" id="resumoRapido"></div>
       <h3>ÚLTIMAS EVOLUÇÕES</h3>
@@ -1645,7 +1646,7 @@ document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
 });
 function desenharInicioClinico(){
   const p=garantirCamposClinicos(pacienteAtual);if(!p)return;
-  const pendencias=pendenciasDoPaciente(p);
+  const pendencias=pendenciasDoPaciente(p);$("inicioNomePaciente").textContent=p.nome;
   const listaHtml=itens=>itens.length?`<ul>${itens.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma pendência.</p>';
   $("resumoRapido").innerHTML=`
     <div class="mini-card"><h4>ALERGIAS</h4><textarea id="editAlergias" placeholder="Escrever alergias">${esc(p.alergias||"")}</textarea></div>
