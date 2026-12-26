@@ -280,7 +280,10 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       </div>
       <div class="linha" style="margin-top:10px">
         <div><label for="secProfissaoPaciente">Profissão do paciente (opcional)</label><input id="secProfissaoPaciente" placeholder="Ex.: eletricista, professora" autocomplete="off"></div>
-        <div><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div>
+        <div><label for="secProfissionalProcurado">Profissional procurado</label><input id="secProfissionalProcurado" placeholder="Ex.: Dr. Exemplo — Cardiologia" autocomplete="off"></div></div>
+      <div class="linha" style="margin-top:10px">
+        <div><label>Forma de pagamento</label><select id="secPagamento"><option value="">Selecione</option><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Convênio</option><option>Dinheiro</option></select></div>
+        <div><label>Convênio</label><select id="secConvenio"><option value="">Selecione o convênio</option><option>Unimed</option><option>Amil</option><option>Bradesco Saúde</option><option>SulAmérica</option><option>Hapvida</option><option>NotreDame Intermédica</option><option>Prevent Senior</option><option>Porto Seguro Saúde</option><option>Golden Cross</option><option>Mediservice</option><option>Cassi</option><option>Geap</option><option>Allianz Saúde</option><option>Care Plus</option><option>Omint</option><option>Seguros Unimed</option><option>Central Nacional Unimed</option><option>São Francisco Saúde</option><option>Santa Helena Saúde</option><option>Plena Saúde</option><option>Outro</option></select></div>
       </div>
       <div class="linha" style="margin-top:10px">
         <div><label for="secObservacaoAdministrativa">Observação somente administrativa (opcional)</label><textarea id="secObservacaoAdministrativa" rows="2" maxlength="240" placeholder="Ex.: chegou acompanhado, aguardando documento, retorno para entregar exame. Não escrever sintomas nem diagnóstico."></textarea><span class="muted">Máximo de 240 caracteres. Sem sintomas, diagnóstico ou informação clínica.</span></div>
@@ -1148,7 +1151,7 @@ function desenharCadastrosSecretaria(){
     ?lista.map(c=>`<div class="paciente" style="cursor:default">
         <div class="avatar">${esc(c.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
         <div style="flex:1"><button type="button" class="claro" data-fila-abrir="${esc(c.nome)}">${esc(c.nome)}</button> <span class="status-chegada ${esc(c.status.replace("_","-"))}">${esc(STATUS_CHEGADA[c.status]||c.status)}</span><br>
-        <span class="muted">${esc(c.codigoPaciente||"")} · Chegada hoje às ${esc(c.horaChegada||horaLocalISO(c.chegadaEmISO))} · Nascimento: ${fmtData(c.nasc)}${c.tel?" · Telefone: "+esc(c.tel):""}${c.profissaoPaciente?" · Profissão: "+esc(c.profissaoPaciente):""}${c.bairro?" · Bairro: "+esc(c.bairro):""}${c.profissionalProcurado?"<br>Profissional procurado: "+esc(c.profissionalProcurado):""}${c.observacaoAdministrativa?"<br>Observação administrativa: "+esc(c.observacaoAdministrativa):""}</span></div>
+        <span class="muted">${esc(c.codigoPaciente||"")} · Chegada hoje às ${esc(c.horaChegada||horaLocalISO(c.chegadaEmISO))} · Nascimento: ${fmtData(c.nasc)}${c.tel?" · Telefone: "+esc(c.tel):""}${c.profissaoPaciente?" · Profissão: "+esc(c.profissaoPaciente):""}${c.bairro?" · Bairro: "+esc(c.bairro):""}${c.profissionalProcurado?"<br>Profissional procurado: "+esc(c.profissionalProcurado):""}${c.pagamento?"<br>Pagamento: "+esc(c.pagamento)+(c.convenio?" — "+esc(c.convenio):""):""}${c.observacaoAdministrativa?"<br>Observação administrativa: "+esc(c.observacaoAdministrativa):""}</span></div>
         <label style="flex:0 0 170px">Status
           <select data-status-chegada="${esc(c.id)}" aria-label="Status da chegada de ${esc(c.nome)}">
             ${Object.entries(STATUS_CHEGADA).map(([valor,rotulo])=>`<option value="${valor}"${c.status===valor?" selected":""}>${rotulo}</option>`).join("")}
@@ -1385,7 +1388,7 @@ $("btnSalvarFichaEntrada").onclick=()=>{
     numero:$("secNumero").value.trim()||"S/N",complemento:$("secComplemento").value.trim(),
     bairro:$("secBairro").value.trim(),cidade:$("secCidade").value.trim(),uf:$("secUf").value.trim().toUpperCase(),
     profissaoPaciente:$("secProfissaoPaciente").value.trim(),
-    profissionalProcurado:$("secProfissionalProcurado").value.trim(),
+    profissionalProcurado:$("secProfissionalProcurado").value.trim(),pagamento:$("secPagamento").value,convenio:$("secConvenio").value,
     observacaoAdministrativa:$("secObservacaoAdministrativa").value.trim().slice(0,240)
   };
   const status=$("secStatusChegada").value;
@@ -1649,7 +1652,7 @@ document.querySelectorAll("#menuPaciente button").forEach(b=>b.onclick=()=>{
 });
 function desenharInicioClinico(){
   const p=garantirCamposClinicos(pacienteAtual);if(!p)return;
-  const pendencias=pendenciasDoPaciente(p);$("inicioNomePaciente").textContent=p.nome;
+  const pendencias=pendenciasDoPaciente(p);$("inicioNomePaciente").textContent=p.nome+((db.chegadasSecretaria||[]).find(c=>c.nome===p.nome&&c.pagamento)?" · Pagamento: "+(db.chegadasSecretaria.find(c=>c.nome===p.nome&&c.pagamento).pagamento)+(db.chegadasSecretaria.find(c=>c.nome===p.nome&&c.pagamento).convenio?" — "+db.chegadasSecretaria.find(c=>c.nome===p.nome&&c.pagamento).convenio:""):"");
   const listaHtml=itens=>itens.length?`<ul>${itens.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma pendência.</p>';
   $("resumoRapido").innerHTML=`
     <div class="mini-card"><h4>ALERGIAS</h4><textarea id="editAlergias" placeholder="Escrever alergias">${esc(p.alergias||"")}</textarea></div>
