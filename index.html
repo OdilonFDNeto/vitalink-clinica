@@ -485,7 +485,8 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
     <section class="card" id="secExames">
       <h2>EXAMES</h2>
-      <div><h3>Anexar exame</h3><button type="button" id="btnAnexarExame" style="width:170px">📎 Anexar exame</button><input type="file" id="arquivoExame" class="oculto"><p class="muted" id="anexoExameInfo">Exame e laudo juntos na mesma pasta.</p><button type="button" id="btnIntegracaoParceiras" class="claro oculto">Integração com empresas parceiras</button></div>
+      <div><h3>Anexar exame</h3><button type="button" id="btnAnexarExame" style="width:170px">📎 Anexar exame</button><input type="file" id="arquivoExame" class="oculto"><p class="muted" id="anexoExameInfo">Exame e laudo juntos na mesma pasta.</p><button type="button" id="btnIntegracaoParceiras" class="claro oculto">Integração com empresas parceiras</button>
+<div id="parceirasDev" class="oculto"><h4>Possíveis empresas parceiras no Brasil</h4><div class="linha"><div><label>Buscar</label><input id="buscaParceira" placeholder="Empresa, cidade ou estado"></div><div><label>Estado</label><select id="estadoParceira"><option value="">Todos</option><option>SP</option><option>RJ</option><option>MG</option><option>PR</option><option>RS</option><option>BA</option><option>DF</option><option>GO</option></select></div></div><ul id="listaParceiras"></ul></div></div>
       <div class="filtros">
         <div><label>TIPO DE EXAME</label><select id="filtroTipo"><option value="">Todos</option></select></div>
         <div><label>MÉDICO SOLICITANTE</label><select id="filtroMedico"><option value="">Todos</option></select></div>
@@ -2362,7 +2363,10 @@ setInterval(sincronizarFilaServidor,7000);
 document.addEventListener("keydown",e=>{if(e.key==="Delete"&&!$("modalExcluirPaciente").classList.contains("oculto")){e.preventDefault();$("btnConfirmarExcluirPaciente").click()}});
 ["btnAtualizarMedico","btnAtualizarSecretaria"].forEach(id=>{const b=$(id);if(b)b.onclick=async()=>{await sincronizarFilaServidor();desenharCadastrosSecretaria();if(perfilAtual==="profissional")mostrarPacientes()}});
 $("btnAnexarExame").onclick=()=>$("arquivoExame").click();$("arquivoExame").onchange=e=>{const f=e.target.files[0];if(!f||!pacienteAtual)return;pacienteAtual.exames=pacienteAtual.exames||[];pacienteAtual.exames.push({id:"ex"+Date.now(),titulo:f.name,data:dataLocalISO(),tipo:"Documento",medico:profissionalAtual?profissionalAtual.nome:"",pendenteRevisao:true,arquivo:f.name});salvar();desenharExames();desenharInicioClinico();$("anexoExameInfo").textContent="Anexado: "+f.name};
-if(new URLSearchParams(location.search).get("dev")==="1"){$("btnIntegracaoParceiras").classList.remove("oculto");$("btnIntegracaoParceiras").onclick=()=>alert("Integração com empresas parceiras: área do desenvolvedor. Parceria oficial necessária.")}
+if(new URLSearchParams(location.search).get("dev")==="1"){$("btnIntegracaoParceiras").classList.remove("oculto");$("btnIntegracaoParceiras").onclick=()=>document.getElementById("parceirasDev").classList.toggle("oculto")}
+const PARCEIRAS=[["Fleury","São Paulo","SP"],["Dasa","São Paulo","SP"],["Hermes Pardini","Belo Horizonte","MG"],["Sabin","Brasília","DF"],["Diagnósticos da América","São Paulo","SP"],["Unimed","Araras","SP"],["CDB Medicina Diagnóstica","São Paulo","SP"],["Santa Casa","Araras","SP"],["Hospital Israelita Albert Einstein","São Paulo","SP"],["Rede D'Or","Rio de Janeiro","RJ"],["Hospital Moinhos de Vento","Porto Alegre","RS"],["Hospital Santa Catarina","São Paulo","SP"]];
+function desenharParceiras(){const q=($("buscaParceira").value||"").toLowerCase(),uf=$("estadoParceira").value;$("listaParceiras").innerHTML=PARCEIRAS.filter(x=>(!uf||x[2]===uf)&&x.join(" ").toLowerCase().includes(q)).map(x=>`<li>${x[0]} — ${x[1]}/${x[2]}</li>`).join("")}
+if($("buscaParceira")){$("buscaParceira").oninput=desenharParceiras;$("estadoParceira").onchange=desenharParceiras;desenharParceiras()}
 </script>
 </body>
 </html>
