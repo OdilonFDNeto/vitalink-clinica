@@ -485,6 +485,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
     <section class="card" id="secExames">
       <h2>EXAMES</h2>
+      <div><h3>Anexar exame</h3><button type="button" id="btnAnexarExame" style="width:170px">📎 Anexar exame</button><input type="file" id="arquivoExame" class="oculto"><p class="muted" id="anexoExameInfo">Exame e laudo juntos na mesma pasta.</p></div>
       <div class="filtros">
         <div><label>TIPO DE EXAME</label><select id="filtroTipo"><option value="">Todos</option></select></div>
         <div><label>MÉDICO SOLICITANTE</label><select id="filtroMedico"><option value="">Todos</option></select></div>
@@ -2360,6 +2361,7 @@ async function sincronizarFilaServidor(){
 setInterval(sincronizarFilaServidor,7000);
 document.addEventListener("keydown",e=>{if(e.key==="Delete"&&!$("modalExcluirPaciente").classList.contains("oculto")){e.preventDefault();$("btnConfirmarExcluirPaciente").click()}});
 ["btnAtualizarMedico","btnAtualizarSecretaria"].forEach(id=>{const b=$(id);if(b)b.onclick=async()=>{await sincronizarFilaServidor();desenharCadastrosSecretaria();if(perfilAtual==="profissional")mostrarPacientes()}});
+$("btnAnexarExame").onclick=()=>$("arquivoExame").click();$("arquivoExame").onchange=e=>{const f=e.target.files[0];if(!f||!pacienteAtual)return;pacienteAtual.exames=pacienteAtual.exames||[];pacienteAtual.exames.push({id:"ex"+Date.now(),titulo:f.name,data:dataLocalISO(),tipo:"Documento",medico:profissionalAtual?profissionalAtual.nome:"",pendenteRevisao:true,arquivo:f.name});salvar();desenharExames();desenharInicioClinico();$("anexoExameInfo").textContent="Anexado: "+f.name};
 </script>
 </body>
 </html>
