@@ -229,7 +229,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <div class="quem"><b id="secretariaNome">Secretaria</b><br><span>Secretaria — ficha de entrada</span><br><span id="clinicaNomeSecretaria">Clínica Exemplo (demonstração)</span></div>
     <div class="esp"></div>
     <button type="button" class="claro" id="btnVoltarInicialSecretaria">‹ Voltar para tela inicial</button>
-    <button type="button" class="sair" id="btnSairSecretaria">SAIR</button>
+    <button type="button" class="sair" id="btnAtualizarSecretaria" class="claro">Atualizar</button><button type="button" id="btnSairSecretaria">SAIR</button>
   </header>
   <main>
     <div class="card">
@@ -322,7 +322,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <button type="button" class="claro oculto" id="btnAbaSecretaria" aria-pressed="false" title="Somente o médico liga ou desliga a aba Secretaria no login. Desativada, a secretaria não entra.">Aba Secretaria: Desativada</button>
     <button class="claro" id="btnRegistro">Registro de acessos</button>
     <button class="claro" id="btnSolicitacoes">Solicitações entre médicos</button>
-    <button class="sair" id="btnSair">SAIR</button>
+    <button class="sair" id="btnAtualizarMedico" class="claro">Atualizar</button><button type="button" id="btnSair">SAIR</button>
   </header>
 
   <!-- LISTA DE PACIENTES -->
@@ -2357,6 +2357,7 @@ async function sincronizarFilaServidor(){
 }
 setInterval(sincronizarFilaServidor,5000);
 document.addEventListener("keydown",e=>{if(e.key==="Delete"&&!$("modalExcluirPaciente").classList.contains("oculto")){e.preventDefault();$("btnConfirmarExcluirPaciente").click()}});
+["btnAtualizarMedico","btnAtualizarSecretaria"].forEach(id=>{const b=$(id);if(b)b.onclick=async()=>{await sincronizarFilaServidor();desenharCadastrosSecretaria();if(perfilAtual==="profissional")mostrarPacientes()}});
 </script>
 </body>
 </html>
