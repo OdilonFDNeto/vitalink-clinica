@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VitaLink &amp; Saúde Humana — Clínica</title>
+<title>VitaLink Clínica</title>
+<meta name="description" content="VitaLink &amp; Saúde Humana para clínica pequena. Demonstração do Acesso do Médico, separada do portal pessoal do paciente.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3a63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VitaLink Clínica">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-clinica-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-clinica-180.png">
 <style>
 :root{--azul:#0b3a63;--azul2:#0f4c81;--azul3:#1d6fb8;--verde:#0d7a5f;--verde2:#12a37e;--fundo:#f4f8fa;--texto:#16222b;--muted:#5a6b76;--borda:#d5e2ea;--vermelho:#c62828}
 *{box-sizing:border-box}
@@ -110,6 +119,10 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <p class="muted">ou</p>
     <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
     <p class="muted">QR Code é caminho alternativo, não obrigatório.<br>Acesso do médico da clínica, ligado ao servidor da clínica. Demonstração: Dr. Exemplo, código 1234, pacientes fictícios.</p>
+    <div id="instalarApp" style="margin-top:14px;border-top:1.5px solid var(--borda);padding-top:14px">
+      <button type="button" class="verde oculto" id="btnInstalarApp" style="width:100%">Instalar aplicativo</button>
+      <p class="muted" id="instalarTexto" style="text-align:left;margin:10px 0 0"><b>Para baixar como aplicativo:</b><br>Android (Chrome): toque nos três pontinhos ⋮ e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Computador (Chrome ou Edge): clique no ícone de instalar na barra de endereço, ou nos três pontinhos ⋯ e depois em <b>Instalar VitaLink Clínica</b>.<br>Ele entra com nome e ícone próprios, <b>VitaLink Clínica</b>, sem misturar com o outro VitaLink.</p>
+    </div>
   </div>
 </section>
 
@@ -1070,6 +1083,46 @@ $("btnDesbloquear").onclick=()=>{
 };
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>$(b.dataset.fechar).classList.remove("aberto"));
 salvar();
+</script>
+<script>
+// Aplicativo instalável VitaLink Clínica, separado do portal pessoal.
+// O service worker guarda só a tela; dado de paciente nunca entra em cache.
+(function(){
+  var promptInstalar=null;
+  var btn=document.getElementById("btnInstalarApp");
+  var texto=document.getElementById("instalarTexto");
+  var instalado=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(instalado&&texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();promptInstalar=e;
+    if(btn&&!instalado)btn.classList.remove("oculto");
+  });
+  if(btn)btn.onclick=function(){
+    if(!promptInstalar)return;
+    promptInstalar.prompt();
+    promptInstalar.userChoice.then(function(r){
+      if(r&&r.outcome==="accepted"){btn.classList.add("oculto");if(texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";}
+      promptInstalar=null;
+    });
+  };
+  window.addEventListener("appinstalled",function(){
+    if(btn)btn.classList.add("oculto");
+    if(texto)texto.innerHTML="<b>Aplicativo VitaLink Clínica instalado neste aparelho.</b>";
+  });
+  if("serviceWorker" in navigator){
+    var tinhaControle=!!navigator.serviceWorker.controller;
+    var recarregou=false;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(tinhaControle&&!recarregou){recarregou=true;window.location.reload();}
+    });
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js",{scope:"./"}).then(function(reg){
+        reg.update();
+        setInterval(function(){reg.update();},60000);
+      }).catch(function(){});
+    });
+  }
+})();
 </script>
 </body>
 </html>
