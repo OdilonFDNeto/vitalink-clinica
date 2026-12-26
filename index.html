@@ -799,7 +799,7 @@ function aplicarAbaSecretaria(){
 }
 function alternarAbaSecretaria(){
   if(perfilAtual!=="profissional"||!ehMedicoAtual()||$("areaMedico").classList.contains("oculto"))return;
-  db.abaSecretariaAtiva=!abaSecretariaAtiva();
+  db.abaSecretariaAtiva=!abaSecretariaAtiva();if(window.VitaLinkClinicaAPI&&VitaLinkClinicaAPI.configured())VitaLinkClinicaAPI.abaSecretaria(db.abaSecretariaAtiva).catch(e=>alert(e.message));
   if(!db.abaSecretariaAtiva){
     try{const acesso=JSON.parse(localStorage.getItem("vitalink-clinica-acesso")||"null");
       if(acesso&&acesso.perfil==="secretaria")localStorage.removeItem("vitalink-clinica-acesso");}catch(e){}

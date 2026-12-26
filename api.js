@@ -43,6 +43,7 @@ window.VitaLinkClinicaAPI = (() => {
     restorePatient: (id) => call("/patients/" + id + "/restore", { method: "POST", body: "{}" }),
     saveRecord: (patientId, kind, payload, recordId) => call("/patients/" + patientId + "/records", { method: "POST", body: JSON.stringify({ kind, payload, recordId: recordId || null, record_id: recordId || null }) }),
     audit: () => call("/audit"),
+    abaSecretaria: (ativa) => call("/clinic/secretaria-aba",{method:"POST",body:JSON.stringify({ativa})}),
     chegadas: () => call("/secretaria/chegadas"),
     criarPacienteSecretaria: (b) => call("/secretaria/pacientes",{method:"POST",body:JSON.stringify(b)}),
     registrarChegada: (patientId,status) => call("/secretaria/chegadas",{method:"POST",body:JSON.stringify({patientId,status})}),
