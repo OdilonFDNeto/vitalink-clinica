@@ -1292,7 +1292,7 @@ async function buscarCepEntrada(){
     $("secBairro").value=dados.bairro||$("secBairro").value;
     $("secCidade").value=dados.localidade||$("secCidade").value;
     $("secUf").value=dados.uf||$("secUf").value;
-    $("secCepStatus").textContent="Endereço encontrado pelo CEP "+formatarCep(cep)+": "+[dados.logradouro,dados.bairro,dados.localidade&&dados.uf?dados.localidade+"/"+dados.uf:dados.localidade].filter(Boolean).join(", ")+". Confira o número.";
+    $("secCepStatus").textContent="";
   }catch(e){
     $("secEnderecoCep").dataset.cep="";
     $("secCepStatus").textContent="Não deu para buscar o CEP agora. Preencha endereço, bairro, cidade e UF na mão.";
