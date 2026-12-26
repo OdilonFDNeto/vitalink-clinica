@@ -2345,7 +2345,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnSalvarRestr
 async function sincronizarFilaServidor(){
   if(!window.VitaLinkClinicaAPI||!VitaLinkClinicaAPI.configured()||!localStorage.getItem("vitalink-clinica-token"))return;
   try{
-    const r=await VitaLinkClinicaAPI.chegadas();
+    const r=await VitaLinkClinicaAPI.chegadas();try{await carregarPacientesServidor()}catch(e){}
     (r.chegadas||[]).forEach(a=>{
       const nome=(a.patients&&a.patients.nome)||a.nome||"Paciente";
       const ex=db.chegadasSecretaria.find(c=>String(c.serverId||c.id)===String(a.id));
