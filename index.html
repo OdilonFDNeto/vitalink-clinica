@@ -286,6 +286,21 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <div class="card">
       <div class="linha"><div><h2>REGISTRO DE ACESSOS E AÇÕES</h2></div><div class="fixo"><button type="button" class="claro" id="btnVoltarRegistro">‹ Voltar</button></div></div>
       <p class="muted">Quem fez, o que fez, em qual paciente, data e hora. Na versão real, registro guardado no servidor, sem edição pela tela.</p>
+      <div class="doc" style="margin:12px 0">
+        <div class="linha">
+          <div><label for="registroExclusaoAutomatica">Excluir automaticamente</label>
+            <select id="registroExclusaoAutomatica">
+              <option value="0">Nunca</option>
+              <option value="30">Depois de 30 dias</option>
+              <option value="90">Depois de 90 dias</option>
+            </select>
+          </div>
+          <div class="fixo"><button type="button" class="verde" id="btnSalvarExclusaoRegistro">Salvar escolha</button></div>
+          <div class="fixo"><button type="button" class="excluir" id="btnApagarRegistroAgora">Apagar registro agora</button></div>
+        </div>
+        <p class="muted" style="margin:10px 0 0"><b style="color:var(--vermelho)">Registro apagado não volta.</b> Na exclusão automática, só apaga registros mais velhos que o prazo escolhido. Os registros recentes ficam.</p>
+        <p class="muted" id="registroExclusaoStatus" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
       <div id="listaRegistro"></div>
     </div>
   </main>
@@ -335,6 +350,14 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
   <div style="margin-top:10px"><label>Para confirmar, digite excluir</label><input id="confirmarExcluir" placeholder="excluir" autocomplete="off" autocapitalize="none"></div>
   <p class="muted oculto" id="erroExcluirPaciente" style="color:var(--vermelho);font-weight:700">Para confirmar, digite a palavra excluir no campo acima.</p>
   <div class="botoes"><button type="button" class="excluir" id="btnConfirmarExcluirPaciente">Excluir paciente</button><button type="button" class="claro" data-fechar="modalExcluirPaciente">Cancelar</button></div>
+</div></div>
+<div class="modal" id="modalApagarRegistro"><div class="caixa" style="max-width:520px">
+  <h3>Apagar registro agora</h3>
+  <p class="muted">Apaga todos os registros de acesso atuais desta clínica. <b style="color:var(--vermelho)">Registro apagado não volta.</b> Fica somente um novo registro dizendo que esta limpeza foi feita, quantos foram apagados, por quem e quando.</p>
+  <label for="confirmarApagarRegistro">Para confirmar, digite apagar</label>
+  <input id="confirmarApagarRegistro" placeholder="apagar" autocomplete="off" autocapitalize="none">
+  <p class="muted oculto" id="erroApagarRegistro" style="color:var(--vermelho);font-weight:700">Para confirmar, digite a palavra apagar no campo acima.</p>
+  <div class="botoes"><button type="button" class="excluir" id="btnConfirmarApagarRegistro">Apagar registro agora</button><button type="button" class="claro" data-fechar="modalApagarRegistro">Cancelar</button></div>
 </div></div>
 <div class="modal" id="modalZoom"><div class="caixa">
   <div class="linha"><div><h3 id="zoomTitulo"></h3></div><div class="fixo"><button class="claro" data-fechar="modalZoom">Fechar</button></div></div>
@@ -434,9 +457,34 @@ db.pacientes.forEach(p=>{if(!p.responsavel)p.responsavel="Dr. Exemplo";if(!Array
 (db.solicitacoes||[]).forEach(x=>{if(x.status==="liberado"&&!x.validoAte)x.validoAte=new Date(Date.now()+7*864e5).toISOString()});
 function agora(){return new Date().toLocaleString("pt-BR")}
 function registrar(acao,detalhe,paciente){
-  db.auditoria.unshift({quando:agora(),medico:db.medico||"Médico",acao,paciente:paciente||"",detalhe:detalhe||""});
+  db.auditoria.unshift({quando:agora(),quandoISO:new Date().toISOString(),medico:db.medico||"Médico",acao,paciente:paciente||"",detalhe:detalhe||""});
   salvar();
 }
+/* REGISTRO_PRAZOS_INICIO */
+function normalizarDiasRegistro(valor){const dias=Number(valor);return dias===30||dias===90?dias:0}
+if(![0,30,90].includes(Number(db.registroExclusaoAutomaticaDias)))db.registroExclusaoAutomaticaDias=0;
+function dataDoRegistro(registro){
+  const bruto=String((registro&&(registro.quandoISO||registro.created_at||registro.quando))||"").trim();
+  if(!bruto)return null;
+  let m=bruto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();
+  m=bruto.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m&&!/[zZ]|[+-]\d{2}:?\d{2}$/.test(bruto))return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();
+  const t=Date.parse(bruto);return Number.isFinite(t)?t:null;
+}
+function limparRegistrosAntigos(dias,agoraMs=Date.now(),registrarLimpeza=true){
+  dias=normalizarDiasRegistro(dias);
+  if(!dias)return 0;
+  const limite=agoraMs-dias*864e5;
+  const antes=db.auditoria.length;
+  db.auditoria=db.auditoria.filter(r=>{const t=dataDoRegistro(r);return t==null||t>=limite});
+  const apagados=antes-db.auditoria.length;
+  if(apagados>0&&registrarLimpeza){
+    registrar("Limpeza automática do registro",apagados+" registro(s) com mais de "+dias+" dias apagado(s). Registro apagado não volta.");
+  }else if(apagados>0){salvar()}
+  return apagados;
+}
+/* REGISTRO_PRAZOS_FIM */
 function statusDocumento(s){
   if(s.status==="revogado")return"revogado";
   if(s.status==="liberado"&&s.validoAte&&new Date(s.validoAte)<new Date())return"expirado";
@@ -547,6 +595,7 @@ function entrar(nome,clinica){
   $("clinicaNome").textContent=db.clinica;
   $("telaLogin").classList.add("oculto");
   $("areaMedico").classList.remove("oculto");
+  if(!usaApi())limparRegistrosAntigos(db.registroExclusaoAutomaticaDias);
   registrar("Entrou no aplicativo","Acesso do Médico.");
   mostrarPacientes();salvar();reiniciarInatividade();
 }
@@ -1062,15 +1111,102 @@ $("btnQrPaciente").onclick=()=>abrirQr("QR do paciente — somente leitura",
   "Caminho de integração e identificação entre os médicos deste paciente, com validade e revogação. Quem lê pelo QR não edita, não exclui e não vira usuário do sistema do outro. QR expirado ou revogado não abre.",true);
 
 /* REGISTRO DE ACESSOS E AÇÕES */
+let registroServidor=null,registroDiasServidor=0;
+const ACAO_REGISTRO_ROTULO={entrar:"Entrou no aplicativo",cadastrar_paciente:"Cadastrou paciente",excluir_paciente:"Excluiu paciente",restaurar_paciente:"Restaurou paciente",solicitar_documento:"Solicitou documento",liberar_documento:"Liberou documento",revogar_documento:"Revogou documento",gerar_qr:"Gerou QR somente leitura",revogar_qr:"Revogou QR somente leitura",exportar_backup:"Exportou backup",configurar_exclusao_automatica_registro:"Configurou exclusão automática do registro",limpeza_automatica_registro:"Limpeza automática do registro",apagar_registro_agora:"Apagou o registro de acessos"};
+function detalheRegistroServidor(detalhe){
+  if(!detalhe||typeof detalhe!=="object"||!Object.keys(detalhe).length)return"";
+  const partes=[];
+  if(detalhe.dias!=null)partes.push(detalhe.dias===0?"Excluir automaticamente: nunca":"Excluir automaticamente depois de "+detalhe.dias+" dias");
+  if(detalhe.apagados!=null)partes.push(detalhe.apagados+" registro(s) apagado(s)");
+  if(detalhe.documento)partes.push("Documento: "+detalhe.documento);
+  if(detalhe.para)partes.push("Para: "+detalhe.para);
+  if(detalhe.motivo)partes.push("Motivo: "+(MOTIVO_ROTULO[detalhe.motivo]||detalhe.motivo));
+  if(detalhe.minutos!=null)partes.push("Validade: "+detalhe.minutos+" minuto(s)");
+  return partes.join(". ")||JSON.stringify(detalhe);
+}
+function aplicarRegistroServidor(data){
+  registroDiasServidor=normalizarDiasRegistro(data&&data.retentionDays);
+  registroServidor=((data&&data.audit)||[]).map(r=>({
+    quando:r.created_at?new Date(r.created_at).toLocaleString("pt-BR"):"",
+    medico:r.doctor_nome||"—",
+    acao:ACAO_REGISTRO_ROTULO[r.action]||r.action||"Ação",
+    paciente:(r.patients&&r.patients.nome)||"—",
+    detalhe:detalheRegistroServidor(r.detail)
+  }));
+}
+function desenharRegistro(){
+  const dias=usaApi()?registroDiasServidor:normalizarDiasRegistro(db.registroExclusaoAutomaticaDias);
+  $("registroExclusaoAutomatica").value=String(dias);
+  const linhas=usaApi()?(registroServidor||[]):db.auditoria;
+  $("listaRegistro").innerHTML=linhas.length?"<table><tr><th>Data e hora</th><th>Médico</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
+    linhas.map(r=>`<tr><td>${esc(r.quando)}</td><td>${esc(r.medico)}</td><td>${esc(r.acao)}</td><td>${esc(r.paciente||"—")}</td><td>${esc(r.detalhe)}</td></tr>`).join("")+"</table>"
+    :'<p class="muted">Nenhum registro ainda.</p>';
+}
+async function carregarRegistroServidor(){
+  const data=await API.audit();
+  aplicarRegistroServidor(data);
+  if(data&&data.deleted>0)$("registroExclusaoStatus").textContent="Limpeza automática feita: "+data.deleted+" registro(s) antigo(s) apagado(s).";
+  desenharRegistro();
+}
 $("btnRegistro").onclick=()=>{if(telaAtualNome()!=="registro")mostrarRegistro(capturarOrigem())};
 function mostrarRegistro(origem){
   if(origem)origemRegistro=origem;
   $("btnVoltarRegistro").textContent=rotuloVoltar(origemRegistro);
   $("telaPacientes").classList.add("oculto");$("telaPaciente").classList.add("oculto");
   $("telaSolicitacoes").classList.add("oculto");$("telaRegistro").classList.remove("oculto");
-  $("listaRegistro").innerHTML="<table><tr><th>Data e hora</th><th>Médico</th><th>Ação</th><th>Paciente</th><th>Detalhe</th></tr>"+
-    db.auditoria.map(r=>`<tr><td>${esc(r.quando)}</td><td>${esc(r.medico)}</td><td>${esc(r.acao)}</td><td>${esc(r.paciente||"—")}</td><td>${esc(r.detalhe)}</td></tr>`).join("")+"</table>"
-    ||'<p class="muted">Nenhum registro ainda.</p>';
+  if(usaApi()){
+    $("listaRegistro").innerHTML='<p class="muted">Carregando registro do servidor...</p>';
+    carregarRegistroServidor().catch(e=>{$("registroExclusaoStatus").textContent=e.message||"Não foi possível carregar o registro do servidor.";desenharRegistro()});
+  }else{
+    const apagados=limparRegistrosAntigos(db.registroExclusaoAutomaticaDias);
+    if(apagados>0)$("registroExclusaoStatus").textContent="Limpeza automática feita: "+apagados+" registro(s) antigo(s) apagado(s).";
+    desenharRegistro();
+  }
+}
+$("btnSalvarExclusaoRegistro").onclick=async()=>{
+  const dias=normalizarDiasRegistro($("registroExclusaoAutomatica").value);
+  const btn=$("btnSalvarExclusaoRegistro");btn.disabled=true;
+  try{
+    if(usaApi()){
+      const data=await API.setAuditRetention(dias);
+      aplicarRegistroServidor(data);
+      $("registroExclusaoStatus").textContent=dias===0?"Escolha guardada: nunca excluir automaticamente.":"Escolha guardada: excluir automaticamente depois de "+dias+" dias."+(data.deleted>0?" "+data.deleted+" registro(s) antigo(s) apagado(s) agora.":"");
+    }else{
+      db.registroExclusaoAutomaticaDias=dias;
+      const apagados=limparRegistrosAntigos(dias,Date.now(),false);
+      registrar("Configurou exclusão automática do registro",(dias===0?"Excluir automaticamente: nunca.":"Excluir automaticamente depois de "+dias+" dias.")+(apagados>0?" "+apagados+" registro(s) antigo(s) apagado(s). Registro apagado não volta.":""));
+      $("registroExclusaoStatus").textContent=dias===0?"Escolha guardada: nunca excluir automaticamente.":"Escolha guardada: excluir automaticamente depois de "+dias+" dias."+(apagados>0?" "+apagados+" registro(s) antigo(s) apagado(s) agora.":"");
+    }
+    desenharRegistro();
+  }catch(e){$("registroExclusaoStatus").textContent=e.message||"Não foi possível guardar a escolha."}
+  finally{btn.disabled=false}
+};
+$("btnApagarRegistroAgora").onclick=()=>{
+  $("confirmarApagarRegistro").value="";
+  $("erroApagarRegistro").classList.add("oculto");
+  $("modalApagarRegistro").classList.add("aberto");
+  $("confirmarApagarRegistro").focus();
+};
+$("btnConfirmarApagarRegistro").onclick=async()=>{
+  const confirmacao=$("confirmarApagarRegistro").value.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(confirmacao!=="apagar"){$("erroApagarRegistro").classList.remove("oculto");$("confirmarApagarRegistro").focus();return}
+  const btn=$("btnConfirmarApagarRegistro");btn.disabled=true;
+  try{
+    let apagados=0;
+    if(usaApi()){
+      const data=await API.deleteAuditNow("apagar");
+      apagados=Number(data.deleted)||0;
+      aplicarRegistroServidor(data);
+    }else{
+      apagados=db.auditoria.length;
+      db.auditoria=[];
+      registrar("Apagou o registro de acessos",apagados+" registro(s) apagado(s) agora. Registro apagado não volta. Fica só este registro da limpeza.");
+    }
+    $("modalApagarRegistro").classList.remove("aberto");
+    $("registroExclusaoStatus").textContent=apagados+" registro(s) apagado(s). Fica só o registro desta limpeza.";
+    desenharRegistro();
+  }catch(e){$("erroApagarRegistro").textContent=e.message||"Não foi possível apagar o registro.";$("erroApagarRegistro").classList.remove("oculto")}
+  finally{btn.disabled=false}
 };
 $("btnVoltarRegistro").onclick=()=>voltarParaOrigem(origemRegistro);
 

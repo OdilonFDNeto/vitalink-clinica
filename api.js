@@ -43,6 +43,8 @@ window.VitaLinkClinicaAPI = (() => {
     restorePatient: (id) => call("/patients/" + id + "/restore", { method: "POST", body: "{}" }),
     saveRecord: (patientId, kind, payload, recordId) => call("/patients/" + patientId + "/records", { method: "POST", body: JSON.stringify({ kind, payload, recordId: recordId || null, record_id: recordId || null }) }),
     audit: () => call("/audit"),
+    setAuditRetention: (days) => call("/audit/retention", { method: "POST", body: JSON.stringify({ days, dias: days }) }),
+    deleteAuditNow: (confirmacao) => call("/audit/delete-now", { method: "POST", body: JSON.stringify({ confirmacao }) }),
     requestDocument: (body) => call("/document-requests", { method: "POST", body: JSON.stringify({ ...body, patientId: body.patientId || body.patient_id, patient_id: body.patient_id || body.patientId, targetNome: body.targetNome || body.target_nome, target_nome: body.target_nome || body.targetNome }) }),
     shareDocument: (id, days) => call("/document-requests/" + id + "/share", { method: "POST", body: JSON.stringify({ days }) }),
     revokeShare: (id) => call("/shares/" + id + "/revoke", { method: "POST", body: "{}" }),
