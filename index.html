@@ -784,6 +784,11 @@ function atualizarBotaoAbaSecretaria(){
 function aplicarAbaSecretaria(){
   const aba=$("abaSecretaria");
   if(aba){aba.classList.toggle("oculto",!abaSecretariaAtiva());aba.setAttribute("aria-hidden",String(!abaSecretariaAtiva()))}
+  const ficha=$("cardNovaFicha"),tela=$("telaPacientes"),secMain=document.querySelector("#areaSecretaria main"),chegadas=$("cardChegadasDia");
+  if(ficha&&tela&&secMain){
+    if(!abaSecretariaAtiva()){tela.insertBefore(ficha,tela.firstElementChild)}
+    else if(chegadas){secMain.insertBefore(ficha,chegadas)}
+  }
   atualizarBotaoAbaSecretaria();
   if(!abaSecretariaAtiva()&&perfilAtual==="secretaria")selecionarPerfil("profissional");
 }
@@ -1323,7 +1328,7 @@ $("secBuscaPaciente").addEventListener("input",buscarPacienteSecretaria);
 $("secBuscaPaciente").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();buscarPacienteSecretaria()}});
 $("btnExportarExcelSecretaria").onclick=exportarExcelSecretaria;
 $("btnSalvarFichaEntrada").onclick=()=>{
-  if(perfilAtual!=="secretaria"||!abaSecretariaAtiva())return;
+  if(!((perfilAtual==="secretaria"&&abaSecretariaAtiva())||(perfilAtual==="profissional"&&!abaSecretariaAtiva())))return;
   const nome=$("secNome").value.trim(),nasc=$("secNasc").value;
   if(!nome){alert("Informe o nome completo do paciente.");$("secNome").focus();return}
   if(!nasc){alert("Informe a data de nascimento do paciente.");$("secNasc").focus();return}
@@ -1368,11 +1373,11 @@ $("btnSalvarFichaEntrada").onclick=()=>{
   const entrada={id:"entrada-"+Date.now(),...dadosFormulario,
     codigoPaciente:proximoCodigoPaciente(),
     statusChegada:status,chegadaEmISO:agoraISO,
-    cadastradoPor:secretariaAtual,cadastradoEm:agora(),cadastradoEmISO:agoraISO};
+    cadastradoPor:perfilAtual==="secretaria"?secretariaAtual:identidadeAtual(),cadastradoEm:agora(),cadastradoEmISO:agoraISO};
   entrada.identificadorPaciente=entrada.codigoPaciente;
   db.entradasSecretaria.push(entrada);
   mesclarEntradasSecretaria();
-  registrar("Cadastrou ficha de entrada","Secretaria cadastrou somente dados básicos de entrada, identificador "+entrada.codigoPaciente+"; ficha integrada à lista do profissional.",nome,{somenteLocal:true});
+  registrar("Cadastrou ficha de entrada",(perfilAtual==="secretaria"?"Secretaria":"Médico sem secretaria")+" cadastrou somente dados básicos de entrada, identificador "+entrada.codigoPaciente+"; ficha integrada à lista do profissional.",nome,{somenteLocal:true});
   const chegada=registrarChegadaSecretaria(entrada,{
     origem:"nova_ficha",status,entradaId:entrada.id,chegadaEmISO:agoraISO,
     profissionalProcurado:dadosFormulario.profissionalProcurado,
