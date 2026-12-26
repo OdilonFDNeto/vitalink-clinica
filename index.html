@@ -400,6 +400,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
         </div>
         <div id="listaNotasClinicas"></div>
       </div>
+      <div class="nota-rapida"><h3 style="margin-top:0">REGISTRO RESTRITO DO PROFISSIONAL</h3><p class="muted">Separado do prontuário compartilhável. Secretaria não vê. Não entra em Excel ou Word administrativo. Diário e relato do paciente não são monitoramento nem canal de emergência.</p><label for="registroRestritoTexto">Registro restrito</label><textarea id="registroRestritoTexto" rows="4" spellcheck="true" lang="pt-BR" placeholder="Hipóteses, material de avaliação e anotações restritas do profissional responsável."></textarea><div class="botoes"><button type="button" class="verde" id="btnSalvarRestrito">Salvar registro restrito</button></div><div id="listaRestrito"></div></div>
       <h3>RESUMO EM TRÊS BLOCOS</h3>
       <div class="tres-blocos" id="resumoTresBlocos"></div>
       <h3>RESUMO DO QUADRO CLÍNICO</h3>
@@ -2331,6 +2332,9 @@ salvar();
     });
   }
 })();
+function desenharRestrito(){const el=$("listaRestrito");if(!el||!pacienteAtual)return;if(!Array.isArray(pacienteAtual.registroRestrito))pacienteAtual.registroRestrito=[];el.innerHTML=pacienteAtual.registroRestrito.length?pacienteAtual.registroRestrito.map(r=>`<div class="relato"><span class="tag">${esc(r.quando)} · ${esc(r.autor)}</span><p class="abnt">${esc(r.texto)}</p></div>`).join(""):'<p class="muted">Nenhum registro restrito ainda.</p>'}
+setInterval(()=>{if(pacienteAtual&&$("listaRestrito")&&!$("secInicio").classList.contains("oculto"))desenharRestrito()},1500);
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnSalvarRestrito"){const t=$("registroRestritoTexto").value.trim();if(!t||!pacienteAtual)return;if(!Array.isArray(pacienteAtual.registroRestrito))pacienteAtual.registroRestrito=[];pacienteAtual.registroRestrito.unshift({quando:agora(),autor:identidadeAtual(),texto:t});$("registroRestritoTexto").value="";registrar("Salvou registro restrito","Registro restrito separado do prontuário compartilhável; secretaria sem acesso.",pacienteAtual.nome,{somenteLocal:true});salvar();desenharRestrito()}});
 </script>
 </body>
 </html>
