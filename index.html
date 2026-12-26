@@ -562,7 +562,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <option value="Terminou">Terminou</option>
     <option value="Transferido para outro médico mais especializado">Transferido para outro médico mais especializado</option>
   </select>
-  <div style="margin-top:10px"><label>Para confirmar, digite excluir</label><input id="confirmarExcluir" placeholder="excluir" autocomplete="off" autocapitalize="none"></div>
+  <p><b>Tem certeza que quer excluir este paciente?</b> Tecla Delete do computador também confirma.</p>
   <p class="muted oculto" id="erroExcluirPaciente" style="color:var(--vermelho);font-weight:700">Para confirmar, digite a palavra excluir no campo acima.</p>
   <div class="botoes"><button type="button" class="excluir" id="btnConfirmarExcluirPaciente">Excluir paciente</button><button type="button" class="claro" data-fechar="modalExcluirPaciente">Cancelar</button></div>
 </div></div>
@@ -1582,13 +1582,12 @@ let pacienteParaExcluir=null;
 function pedirExcluirPaciente(id){
   pacienteParaExcluir=db.pacientes.find(p=>String(p.id)===String(id));if(!pacienteParaExcluir)return;
   $("excluirPacienteNome").textContent=pacienteParaExcluir.nome;
-  $("motivoExclusao").value="Faleceu";$("confirmarExcluir").value="";
+  $("motivoExclusao").value="Faleceu";
   $("erroExcluirPaciente").classList.add("oculto");
   $("modalExcluirPaciente").classList.add("aberto");
 }
 $("btnConfirmarExcluirPaciente").onclick=async()=>{
   if(!pacienteParaExcluir)return;
-  if($("confirmarExcluir").value.trim().toLowerCase()!=="excluir"){$("erroExcluirPaciente").classList.remove("oculto");$("confirmarExcluir").focus();return}
   const motivo=$("motivoExclusao").value;
   if(usaApi()&&!pacienteParaExcluir.fichaEntrada){
     try{await API.archivePatient(pacienteParaExcluir.id,motivo);await carregarPacientesServidor();}
@@ -2357,6 +2356,7 @@ async function sincronizarFilaServidor(){
   }catch(e){}
 }
 setInterval(sincronizarFilaServidor,5000);
+document.addEventListener("keydown",e=>{if(e.key==="Delete"&&!$("modalExcluirPaciente").classList.contains("oculto")){e.preventDefault();$("btnConfirmarExcluirPaciente").click()}});
 </script>
 </body>
 </html>
