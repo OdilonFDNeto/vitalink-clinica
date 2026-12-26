@@ -2355,7 +2355,7 @@ async function sincronizarFilaServidor(){
     salvar();desenharCadastrosSecretaria();
   }catch(e){}
 }
-setInterval(sincronizarFilaServidor,5000);
+setInterval(sincronizarFilaServidor,7000);
 document.addEventListener("keydown",e=>{if(e.key==="Delete"&&!$("modalExcluirPaciente").classList.contains("oculto")){e.preventDefault();$("btnConfirmarExcluirPaciente").click()}});
 ["btnAtualizarMedico","btnAtualizarSecretaria"].forEach(id=>{const b=$(id);if(b)b.onclick=async()=>{await sincronizarFilaServidor();desenharCadastrosSecretaria();if(perfilAtual==="profissional")mostrarPacientes()}});
 </script>
