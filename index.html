@@ -327,6 +327,10 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
 
   <!-- LISTA DE PACIENTES -->
   <main id="telaPacientes">
+    <div class="card" id="cardFilaEspera">
+      <div class="linha"><div><h2>FILA DE ESPERA <span id="filaBadge"></span></h2><p class="muted" id="filaAviso" aria-live="polite"></p></div><div class="fixo"><button type="button" class="verde" id="btnChamarProximo">Chamar próximo</button></div></div>
+      <div id="listaFilaEspera"><p class="muted">Ninguém aguardando.</p></div>
+    </div>
     <div class="card">
       <div class="linha"><div><h2>PACIENTES DA CLÍNICA</h2></div><div class="fixo"><button type="button" class="claro" id="btnVoltarInicial">‹ Voltar para tela inicial</button></div></div>
       <div class="linha">
@@ -719,7 +723,7 @@ let cadastrosSecretariaSessao=[];
 let pacienteExistenteSecretaria=null;
 if(!Array.isArray(db.entradasSecretaria))db.entradasSecretaria=[];
 if(!Array.isArray(db.chegadasSecretaria))db.chegadasSecretaria=[];
-const STATUS_CHEGADA={aguardando:"Aguardando",em_atendimento:"Em atendimento",atendido:"Atendido",cancelado:"Cancelado"};
+const STATUS_CHEGADA={aguardando:"Aguardando",chamado:"Chamado",em_atendimento:"Em atendimento",atendido:"Atendido",desistiu:"Desistiu",nao_compareceu:"Não compareceu",cancelado:"Cancelado"};
 function dataLocalISO(data=new Date()){
   const d=data instanceof Date?data:new Date(data);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1098,6 +1102,34 @@ function atualizarContadoresSecretaria(){
   if($("contEmAtendimento"))$("contEmAtendimento").textContent=contar("em_atendimento");
   if($("contAtendidos"))$("contAtendidos").textContent=contar("atendido");
 }
+let filaConhecida=null;
+function somFila(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
+function filaHoje(){return chegadasDeHoje().filter(c=>["aguardando","chamado","em_atendimento"].includes(c.status)).sort((a,b)=>String(a.chegadaEmISO).localeCompare(String(b.chegadaEmISO)))}
+function desenharFilaEspera(avisar){
+  const el=$("listaFilaEspera");if(!el)return;
+  const fila=filaHoje(),aguardando=fila.filter(c=>c.status==="aguardando");
+  $("filaBadge").textContent=aguardando.length?"("+aguardando.length+" aguardando)":"";
+  const ids=new Set(fila.map(c=>String(c.id)));
+  if(filaConhecida&&avisar&&perfilAtual==="profissional"){
+    fila.filter(c=>!filaConhecida.has(String(c.id))).forEach(c=>{$("filaAviso").textContent="Novo paciente na fila: "+c.nome+" às "+c.horaChegada+".";somFila()});
+  }
+  filaConhecida=ids;
+  el.innerHTML=fila.length?fila.map((c,i)=>`<div class="paciente" style="cursor:default"><div class="avatar">${i+1}</div><div style="flex:1"><b>${esc(c.nome)}</b> <span class="status-chegada">${esc(STATUS_CHEGADA[c.status])}</span><br><span class="muted">${esc(c.codigoPaciente||"")} · Chegou às ${esc(c.horaChegada||"")}</span></div>
+  ${c.status==="aguardando"?`<button type="button" class="verde" data-fila-chamar="${esc(c.id)}">Chamar</button>`:""}
+  ${c.status==="chamado"?`<button type="button" class="claro" data-fila-rechamar="${esc(c.id)}">Rechamar</button><button type="button" class="verde" data-fila-iniciar="${esc(c.id)}">Iniciar</button><button type="button" class="claro" data-fila-pular="${esc(c.id)}">Pular</button>`:""}
+  ${c.status==="em_atendimento"?`<button type="button" class="verde" data-fila-finalizar="${esc(c.id)}">Finalizar</button>`:""}
+  <button type="button" class="claro" data-fila-desistiu="${esc(c.id)}">Desistiu</button>
+  <button type="button" class="claro" data-fila-faltou="${esc(c.id)}">Não compareceu</button></div>`).join(""):'<p class="muted">Ninguém aguardando.</p>';
+  const mudar=(id,status,acao)=>{const c=db.chegadasSecretaria.find(x=>String(x.id)===String(id));if(!c)return;c.status=status;c.statusAlteradoEmISO=new Date().toISOString();c.statusAlteradoPor=identidadeAtual();registrar(acao,STATUS_CHEGADA[status]+".",c.nome,{somenteLocal:true});salvar();desenharCadastrosSecretaria();if(status==="desistiu"){$("filaAviso").textContent=c.nome+" desistiu e saiu da fila.";somFila()}};
+  document.querySelectorAll("[data-fila-chamar]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaChamar,"chamado","Chamou paciente da fila"));
+  document.querySelectorAll("[data-fila-rechamar]").forEach(b=>b.onclick=()=>{somFila();$("filaAviso").textContent="Rechamando paciente."});
+  document.querySelectorAll("[data-fila-iniciar]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaIniciar,"em_atendimento","Iniciou atendimento da fila"));
+  document.querySelectorAll("[data-fila-pular]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaPular,"aguardando","Pulou paciente, voltou a aguardar"));
+  document.querySelectorAll("[data-fila-finalizar]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaFinalizar,"atendido","Finalizou atendimento da fila"));
+  document.querySelectorAll("[data-fila-desistiu]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaDesistiu,"desistiu","Paciente desistiu da fila"));
+  document.querySelectorAll("[data-fila-faltou]").forEach(b=>b.onclick=()=>mudar(b.dataset.filaFaltou,"nao_compareceu","Paciente não compareceu"));
+  const btn=$("btnChamarProximo");if(btn)btn.onclick=()=>{const prox=filaHoje().find(c=>c.status==="aguardando");if(prox)mudar(prox.id,"chamado","Chamou próximo da fila");else $("filaAviso").textContent="Ninguém aguardando para chamar."};
+}
 function desenharCadastrosSecretaria(){
   migrarChegadasSecretaria();
   atualizarContadoresSecretaria();
@@ -1125,6 +1157,7 @@ function desenharCadastrosSecretaria(){
     $("statusFichaEntrada").textContent="Status de "+chegada.nome+" atualizado para "+STATUS_CHEGADA[chegada.status]+".";
   });
   document.querySelectorAll("[data-exportar-word]").forEach(btn=>btn.onclick=()=>exportarFichaWordSecretaria(btn.dataset.exportarWord));
+  desenharFilaEspera(true);
 }
 function normalizarBuscaSecretaria(valor){
   return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
