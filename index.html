@@ -1472,7 +1472,7 @@ $("btnEntrar").onclick=async()=>{
       await carregarPacientesServidor();
       entrar(data.medico||nome,data.clinica,profissao);
     }catch(e){alert(e.message||"Não foi possível entrar. Confira nome curto, profissão e código.");}
-    finally{$("btnEntrar").disabled=false;$("btnEntrar").textContent="ENTRAR";}
+    finally{$("btnEntrar").disabled=false;$("btnEntrar").textContent="ENTER";}
     return;
   }
   entrar(nome,null,profissao);
