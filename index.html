@@ -371,11 +371,11 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <button data-alvo="secFicha">FICHA</button>
       <button data-alvo="secDiario">DIÁRIO</button>
       <button data-alvo="secRelato">RELATO</button>
-      <button data-alvo="secExames">EXAMES</button>
+      <button data-alvo="secExames">EXAMES</button><button data-alvo="secRelatorioSolicitado">RELATÓRIO SOLICITADO</button>
     </nav>
     </div>
 
-    <section class="card" id="secInicio">
+    <section class="card oculto" id="secRelatorioSolicitado"><h2>RELATÓRIO SOLICITADO</h2><p class="muted">Compartilhar relatório com outro médico por QR Code. Só o médico responsável pelo paciente autoriza o download.</p><label>Especialidade médica solicitante</label><input id="especialidadeSolicitante" placeholder="Ex.: Cardiologia"><label style="margin-top:8px"><input type="checkbox" id="autorizarDownload"> Autorizo o outro médico baixar o relatório</label><div class="botoes"><button class="verde" id="btnQrRelatorio">Criar QR Code do relatório</button></div><div id="qrRelatorioArea"></div></section><section class="card" id="secInicio">
       <h2>INÍCIO</h2>
       <p><b id="inicioNomePaciente"></b></p>
       <h3>RESUMO RÁPIDO DA CONSULTA</h3>
