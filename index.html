@@ -203,7 +203,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <div class="aviso-entrada oculto" id="avisoSecretaria"><b>Acesso só para ficha de entrada.</b><br>A secretaria cadastra nome, data de nascimento e dados básicos. Ela não vê prontuário, exames, diário, relato nem registro de acessos.</div>
     <div class="campo"><label for="codigo" id="rotuloCodigo">Código profissional</label><div class="campo-codigo"><input id="codigo" type="password" placeholder="Código da clínica" autocomplete="current-password"><button type="button" class="claro olhinho" id="btnMostrarCodigo" aria-label="Mostrar código" aria-pressed="false" title="Mostrar código"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="4" y1="4" x2="20" y2="20"/></svg></button></div></div>
     <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar de mim neste aparelho</label>
-    <button id="btnEntrar">ENTRAR</button>
+    <button id="btnEntrar">ENTRAR</button><button type="button" class="claro" id="btnEsqueciSenha">Esqueci minha senha</button>
     <div id="sessaoPreservada" class="oculto" style="margin-top:10px"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
     <p class="muted" id="ouQrLogin">ou</p>
     <button class="claro" id="btnQrLogin">Entrar com QR Code</button>
@@ -2372,6 +2372,9 @@ const PARCEIRAS=[["Fleury","São Paulo","SP"],["Dasa","São Paulo","SP"],["Herme
 function desenharParceiras(){const q=($("buscaParceira").value||"").toLowerCase(),uf=$("estadoParceira").value;$("listaParceiras").innerHTML=PARCEIRAS.filter(x=>(!uf||x[2]===uf)&&x.join(" ").toLowerCase().includes(q)).map(x=>`<li>${x[0]} — ${x[1]}/${x[2]}</li>`).join("")}
 if($("buscaParceira")){$("buscaParceira").oninput=desenharParceiras;$("estadoParceira").onchange=desenharParceiras;desenharParceiras()}
 $("secRespOutroEndereco").onchange=e=>$("secRespEndereco").classList.toggle("oculto",!e.target.checked);
+let tentativasErradas=Number(localStorage.getItem("vitalinkTentativas")||0);
+$("btnEsqueciSenha").onclick=()=>{const email=prompt("Digite seu e-mail para receber a redefinição de senha:");if(email)alert("Se o e-mail estiver cadastrado, você receberá a redefinição de senha.")};
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnEntrar"){setTimeout(()=>{if(!$("telaLogin").classList.contains("oculto")){tentativasErradas++;localStorage.setItem("vitalinkTentativas",tentativasErradas);if(tentativasErradas>=5)alert("5 tentativas erradas. Peça a redefinição de senha pelo seu e-mail em Esqueci minha senha.")}else{tentativasErradas=0;localStorage.removeItem("vitalinkTentativas")}},800)}});
 </script>
 </body>
 </html>
