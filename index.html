@@ -2376,6 +2376,7 @@ let tentativasErradas=Number(localStorage.getItem("vitalinkTentativas")||0);
 $("btnEsqueciSenha").onclick=()=>{const email=prompt("Digite seu e-mail para receber a redefinição de senha:");if(email)alert("Se o e-mail estiver cadastrado, você receberá a redefinição de senha.")};
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnEntrar"){setTimeout(()=>{if(!$("telaLogin").classList.contains("oculto")){tentativasErradas++;localStorage.setItem("vitalinkTentativas",tentativasErradas);if(tentativasErradas>=5)alert("5 tentativas erradas. Peça a redefinição de senha pelo seu e-mail em Esqueci minha senha.")}else{tentativasErradas=0;localStorage.removeItem("vitalinkTentativas")}},800)}});
 const b=$("btnEntrar");if(b&&document.querySelector(".campo-codigo"))document.querySelector(".campo-codigo").after(b);
+const e=$("btnEsqueciSenha");if(e&&$("btnEntrar"))$("btnEntrar").after(e);
 </script>
 </body>
 </html>
