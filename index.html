@@ -74,7 +74,16 @@ button.olhinho[aria-pressed="true"] .risco{display:block}
 .paciente{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--borda);border-radius:10px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
 .paciente button{flex:0 0 auto}
 .paciente:hover{border-color:var(--azul3)}
-.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--azul2),var(--verde));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.avatar{width:42px;height:56px;border-radius:8px;background:linear-gradient(135deg,var(--azul2),var(--verde));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-registro{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--borda);border-radius:12px;padding:12px;margin:12px 0;background:#fbfdfd}
+.foto-registro-preview{width:90px;height:120px;border-radius:10px;background:linear-gradient(135deg,var(--azul2),var(--verde));color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;overflow:hidden;flex:0 0 auto;border:3px solid #dcefe5}
+.foto-registro-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-registro-acoes{flex:1;min-width:220px}
+.foto-registro-acoes .botoes{margin-top:8px}
+.foto-registro-status{margin:8px 0 0}
+.foto-paciente-topo{width:90px;height:120px}
+@media(max-width:560px){.foto-registro-preview{width:78px;height:104px}.foto-registro-acoes{min-width:180px}}
 .pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .pasta{position:relative;border:1.5px solid #e3c86b;background:linear-gradient(180deg,#fff7d6,#ffedb0);border-radius:10px;padding:14px 12px 12px;min-height:170px;cursor:pointer;display:flex;flex-direction:column}
 .pasta .num{position:absolute;top:8px;left:8px;background:var(--azul2);color:#fff;border-radius:50%;width:22px;height:22px;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -307,7 +316,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="info-instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M12 9v6M9.8 13.2 12 15.4l2.2-2.2"/></svg><p class="muted" id="instalarTexto">Para instalar: toque em <b>Baixar aplicativo</b> e confirme a instalação quando o Android solicitar. O atalho será criado automaticamente.</p></div>
     </div>
     <div id="sessaoPreservada" class="sessao-preservada oculto"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
-    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.3</span></div>
+    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.4</span></div>
   </div>
 </section>
 
@@ -348,6 +357,21 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <div class="card" id="cardNovaFicha">
       <h2>FICHA DE ENTRADA DO PACIENTE</h2>
       <p class="muted">Cadastre somente os dados básicos de entrada. A ficha aparece integrada na lista do profissional. A secretaria não vê prontuário, exames, diário, relato nem registro de acessos.</p>
+      <div class="foto-registro" aria-label="Foto 3x4 de registro do paciente">
+        <div class="foto-registro-preview" id="secFotoPreview"><span>Sem foto</span></div>
+        <div class="foto-registro-acoes">
+          <b>Foto 3x4 de registro do paciente</b>
+          <p class="muted" style="margin:4px 0 0">Tire a foto na chegada ou escolha uma foto já salva. Ela aparece nas informações do paciente para reconhecer a pessoa certa.</p>
+          <div class="botoes">
+            <button type="button" class="verde" id="secBtnTirarFoto">Tirar foto</button>
+            <button type="button" class="claro" id="secBtnEscolherFoto">Escolher foto</button>
+            <button type="button" class="claro oculto" id="secBtnRemoverFoto">Remover foto</button>
+          </div>
+          <input type="file" id="secFotoCamera" class="oculto" accept="image/*" capture="user">
+          <input type="file" id="secFotoGaleria" class="oculto" accept="image/*">
+          <p class="muted foto-registro-status" id="secFotoStatus" aria-live="polite"></p>
+        </div>
+      </div>
       <div class="linha">
         <div><label for="secNome">Nome completo do paciente</label><input id="secNome" placeholder="Nome completo" autocomplete="off"></div>
         <div><label for="secNasc">Data de nascimento</label><input id="secNasc" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
@@ -436,6 +460,21 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     </div>
     <div class="card oculto" id="formNovoPaciente">
       <h2>NOVO PACIENTE</h2>
+      <div class="foto-registro" aria-label="Foto 3x4 de registro do paciente">
+        <div class="foto-registro-preview" id="npFotoPreview"><span>Sem foto</span></div>
+        <div class="foto-registro-acoes">
+          <b>Foto 3x4 de registro do paciente</b>
+          <p class="muted" style="margin:4px 0 0">Tire a foto agora ou escolha uma foto já salva. Ela fica nas informações do paciente.</p>
+          <div class="botoes">
+            <button type="button" class="verde" id="npBtnTirarFoto">Tirar foto</button>
+            <button type="button" class="claro" id="npBtnEscolherFoto">Escolher foto</button>
+            <button type="button" class="claro oculto" id="npBtnRemoverFoto">Remover foto</button>
+          </div>
+          <input type="file" id="npFotoCamera" class="oculto" accept="image/*" capture="user">
+          <input type="file" id="npFotoGaleria" class="oculto" accept="image/*">
+          <p class="muted foto-registro-status" id="npFotoStatus" aria-live="polite"></p>
+        </div>
+      </div>
       <div class="linha">
         <div><label>Nome completo</label><input id="npNome" placeholder="Nome do paciente"></div>
         <div><label>Data de nascimento</label><input id="npNasc" type="date"></div>
@@ -449,7 +488,17 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
     <div class="paciente-topo">
     <div class="card">
       <div class="linha">
-        <div><h1 id="pacNome"></h1><div class="muted" id="pacMeta"></div></div>
+        <div class="foto-registro-preview foto-paciente-topo" id="pacFotoPreview"><span>Sem foto</span></div>
+        <div style="flex:1;min-width:220px"><h1 id="pacNome"></h1><div class="muted" id="pacMeta"></div>
+          <div class="botoes">
+            <button type="button" class="verde" id="pacBtnTirarFoto">Tirar foto</button>
+            <button type="button" class="claro" id="pacBtnEscolherFoto">Escolher foto</button>
+            <button type="button" class="claro oculto" id="pacBtnRemoverFoto">Remover foto</button>
+          </div>
+          <input type="file" id="pacFotoCamera" class="oculto" accept="image/*" capture="user">
+          <input type="file" id="pacFotoGaleria" class="oculto" accept="image/*">
+          <p class="muted foto-registro-status" id="pacFotoStatus" aria-live="polite"></p>
+        </div>
         <div class="fixo"><button type="button" class="claro" id="btnVoltarPacientes">‹ Voltar para lista de pacientes</button></div>
         <div class="fixo"><button class="claro" id="btnQrPaciente">QR somente leitura</button></div>
         <div class="fixo"><button type="button" class="excluir" id="btnExcluirPaciente">Excluir paciente</button></div>
@@ -967,7 +1016,7 @@ function pacienteDoServidor(sp){
   const achado=db.pacientes.find(x=>nomeBase(x.nome)===nomeBase(sp.nome));
   const local=achado||conteudoDemonstracao(sp.nome);
   return garantirCamposClinicos({...local,id:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
-    rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",
+    rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",foto:sp.foto_registro||local.foto||"",
     sangue:local.sangue||"Não informado",alergias:local.alergias||"Nenhuma conhecida",meds:local.meds||"Nenhum informado",
     resumoCurto:sp.resumo_curto||local.resumoCurto||"Resumo ainda não preenchido.",
     resumoCompleto:sp.resumo_completo||local.resumoCompleto||"",
@@ -983,7 +1032,7 @@ function pacienteDaFichaEntrada(entrada){
     id:entrada.id,nome:entrada.nome,nasc:entrada.nasc||"",tel:entrada.tel||"",rua:entrada.rua||"",numero:entrada.numero||"S/N",
     complemento:entrada.complemento||"",acompanhante:entrada.acompanhante||"",profissionalProcurado:entrada.profissionalProcurado||"",
     observacaoAdministrativa:entrada.observacaoAdministrativa||"",codigoPaciente:entrada.codigoPaciente||"",identificadorPaciente:entrada.codigoPaciente||"",
-    bairro:entrada.bairro||"",cidade:entrada.cidade||"",uf:entrada.uf||"",cep:entrada.cep||"",profissaoPaciente:entrada.profissaoPaciente||"",
+    bairro:entrada.bairro||"",cidade:entrada.cidade||"",uf:entrada.uf||"",cep:entrada.cep||"",profissaoPaciente:entrada.profissaoPaciente||"",foto:entrada.foto||"",
     sangue:"Não informado",alergias:"Não informado",meds:"Não informado",
     resumoCurto:"Ficha de entrada feita pela secretaria. Prontuário aguardando o profissional.",
     resumoCompleto:"Paciente cadastrado pela secretaria somente com dados básicos de entrada. O profissional completa a ficha e o prontuário na consulta.",
@@ -1002,6 +1051,7 @@ function mesclarEntradasSecretaria(){
       (nomeBase(p.nome)===nomeBase(entrada.nome)&&(p.nasc||"")===(entrada.nasc||"")));
     if(!existente)db.pacientes.push(pacienteDaFichaEntrada(entrada));
     else{
+      if(entrada.foto)existente.foto=entrada.foto;
       existente.codigoPaciente=existente.codigoPaciente||entrada.codigoPaciente;
       existente.identificadorPaciente=existente.codigoPaciente;
       if(!existente.fichaEntrada&&String(existente.id)===String(entrada.id))existente.fichaEntrada=entrada;
@@ -1015,6 +1065,81 @@ async function carregarPacientesServidor(){
   mesclarEntradasSecretaria();
   migrarChegadasSecretaria();
 }
+
+
+/* FOTO DE REGISTRO DO PACIENTE */
+let fotoEntradaPaciente="";
+let fotoNovoPaciente="";
+function fotoDoPaciente(p){return (p&&(p.foto||(p.fichaEntrada&&p.fichaEntrada.foto)))||""}
+function iniciaisPaciente(nome){return String(nome||"Paciente").split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"P"}
+function avatarPaciente(p){const foto=fotoDoPaciente(p);return `<div class="avatar">${foto?`<img src="${esc(foto)}" alt="Foto de registro de ${esc(p.nome||"paciente")}">`:esc(iniciaisPaciente(p&&p.nome))}</div>`}
+function atualizarPreviewFoto(prefixo,foto,nome){
+  const preview=$(prefixo+"FotoPreview");if(!preview)return;
+  preview.innerHTML=foto?`<img src="${esc(foto)}" alt="Foto de registro${nome?" de "+esc(nome):" do paciente"}">`:"<span>Sem foto</span>";
+  const remover=$(prefixo+"BtnRemoverFoto");if(remover)remover.classList.toggle("oculto",!foto);
+  const tirar=$(prefixo+"BtnTirarFoto");if(tirar)tirar.textContent=foto?"Trocar foto":"Tirar foto";
+}
+async function processarFotoRegistro(arquivo){
+  if(!arquivo)throw new Error("Nenhuma foto foi escolhida.");
+  if(!String(arquivo.type||"").startsWith("image/"))throw new Error("Escolha um arquivo de imagem.");
+  const url=URL.createObjectURL(arquivo);
+  try{
+    const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error("Não foi possível abrir esta foto."));i.src=url});
+    const larguraOriginal=img.naturalWidth||img.width,alturaOriginal=img.naturalHeight||img.height;
+    if(!larguraOriginal||!alturaOriginal)throw new Error("Não foi possível ler esta foto.");
+    let larguraRecorte=larguraOriginal,alturaRecorte=larguraOriginal*4/3;
+    if(alturaRecorte>alturaOriginal){alturaRecorte=alturaOriginal;larguraRecorte=alturaOriginal*3/4}
+    const canvas=document.createElement("canvas");canvas.width=600;canvas.height=800;
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,(larguraOriginal-larguraRecorte)/2,(alturaOriginal-alturaRecorte)/2,larguraRecorte,alturaRecorte,0,0,600,800);
+    return canvas.toDataURL("image/jpeg",0.82);
+  }finally{URL.revokeObjectURL(url)}
+}
+function ligarControlesFoto(prefixo,aoEscolher,aoRemover){
+  const camera=$(prefixo+"FotoCamera"),galeria=$(prefixo+"FotoGaleria"),status=$(prefixo+"FotoStatus");
+  if(!camera||!galeria)return;
+  $(prefixo+"BtnTirarFoto").onclick=()=>camera.click();
+  $(prefixo+"BtnEscolherFoto").onclick=()=>galeria.click();
+  const escolher=async input=>{
+    const arquivo=input.files&&input.files[0];input.value="";
+    if(!arquivo)return;
+    if(status)status.textContent="Preparando a foto...";
+    try{
+      const foto=await processarFotoRegistro(arquivo);
+      await aoEscolher(foto);
+      if(status)status.textContent="Foto pronta e guardada nas informações do paciente.";
+    }catch(e){if(status)status.textContent=e.message||"Não foi possível usar esta foto."}
+  };
+  camera.onchange=()=>escolher(camera);
+  galeria.onchange=()=>escolher(galeria);
+  const remover=$(prefixo+"BtnRemoverFoto");
+  if(remover)remover.onclick=async()=>{
+    if(!confirm("Remover a foto de registro deste paciente?"))return;
+    try{await aoRemover();if(status)status.textContent="Foto removida."}
+    catch(e){if(status)status.textContent=e.message||"Não foi possível remover a foto."}
+  };
+}
+async function guardarFotoPacienteAtual(foto){
+  const p=pacienteAtual;if(!p)throw new Error("Abra um paciente primeiro.");
+  const anterior=fotoDoPaciente(p);
+  p.foto=foto;
+  if(p.fichaEntrada)p.fichaEntrada.foto=foto;
+  const entrada=db.entradasSecretaria&&db.entradasSecretaria.find(e=>String(e.id)===String(p.id)||(p.codigoPaciente&&e.codigoPaciente===p.codigoPaciente));
+  if(entrada)entrada.foto=foto;
+  try{
+    if(usaApi()&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id))&&API.updatePatientPhoto){
+      await API.updatePatientPhoto(p.id,foto);
+    }
+  }catch(e){
+    p.foto=anterior;if(p.fichaEntrada)p.fichaEntrada.foto=anterior;if(entrada)entrada.foto=anterior;
+    throw new Error(e.message||"A foto não foi guardada no servidor.");
+  }
+  registrar(foto?"Atualizou foto de registro":"Removeu foto de registro","Foto 3x4 de registro do paciente "+(foto?"atualizada":"removida")+".",p.nome,{somenteLocal:true});
+  salvar();atualizarPreviewFoto("pac",foto,p.nome);desenharFicha();
+}
+ligarControlesFoto("sec",async foto=>{fotoEntradaPaciente=foto;atualizarPreviewFoto("sec",foto,$("secNome").value.trim())},async()=>{fotoEntradaPaciente="";atualizarPreviewFoto("sec","",$("secNome").value.trim())});
+ligarControlesFoto("np",async foto=>{fotoNovoPaciente=foto;atualizarPreviewFoto("np",foto,$("npNome").value.trim())},async()=>{fotoNovoPaciente="";atualizarPreviewFoto("np","",$("npNome").value.trim())});
+ligarControlesFoto("pac",foto=>guardarFotoPacienteAtual(foto),()=>guardarFotoPacienteAtual(""));
 
 /* NAVEGAÇÃO: voltar claro, restaurando onde estava */
 let sessaoAtiva=false;
@@ -1145,14 +1270,14 @@ function dadosAdministrativosPaciente(origem){
     rua:base.rua||"",numero:base.numero||"S/N",complemento:base.complemento||"",cep:base.cep||"",
     bairro:base.bairro||"",cidade:base.cidade||"",uf:base.uf||"",
     profissaoPaciente:base.profissaoPaciente||"",profissionalProcurado:base.profissionalProcurado||"",
-    observacaoAdministrativa:base.observacaoAdministrativa||""
+    observacaoAdministrativa:base.observacaoAdministrativa||"",foto:base.foto||entrada.foto||""
   };
 }
 function criarChegadaSecretaria(origem,opcoes={}){
   const dados=dadosAdministrativosPaciente(origem);
   const iso=opcoes.chegadaEmISO||new Date().toISOString();
   return{
-    ...dados,
+    ...dados,foto:"",
     id:opcoes.id||("chegada-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),
     entradaId:opcoes.entradaId||dados.entradaId||"",
     profissionalProcurado:opcoes.profissionalProcurado!=null?opcoes.profissionalProcurado:dados.profissionalProcurado,
@@ -1234,7 +1359,7 @@ function desenharCadastrosSecretaria(){
   const lista=chegadasDeHoje();
   $("listaCadastrosSecretaria").innerHTML=lista.length
     ?lista.map(c=>`<div class="paciente" style="cursor:default">
-        <div class="avatar">${esc(c.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+        ${avatarPaciente(c)}
         <div style="flex:1"><button type="button" class="claro" data-fila-abrir="${esc(c.nome)}">${esc(c.nome)}</button> <span class="status-chegada ${esc(c.status.replace("_","-"))}">${esc(STATUS_CHEGADA[c.status]||c.status)}</span><br>
         <span class="muted">${esc(c.codigoPaciente||"")} · Chegada hoje às ${esc(c.horaChegada||horaLocalISO(c.chegadaEmISO))} · Nascimento: ${fmtData(c.nasc)}${c.tel?" · Telefone: "+esc(c.tel):""}${c.profissaoPaciente?" · Profissão: "+esc(c.profissaoPaciente):""}${c.bairro?" · Bairro: "+esc(c.bairro):""}${c.profissionalProcurado?"<br>Profissional procurado: "+esc(c.profissionalProcurado):""}${c.pagamento?"<br>Pagamento: "+esc(c.pagamento)+(c.convenio?" — "+esc(c.convenio):""):""}${c.observacaoAdministrativa?"<br>Observação administrativa: "+esc(c.observacaoAdministrativa):""}</span></div>
         <label style="flex:0 0 170px">Status
@@ -1289,7 +1414,7 @@ function buscarPacienteSecretaria(){
   }).slice(0,20);
   $("resultadoBuscaSecretaria").innerHTML=achados.length
     ?achados.map(p=>`<div class="paciente" style="cursor:default">
-        <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+        ${avatarPaciente(p)}
         <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · Nascimento: ${fmtData(p.nasc)}${p.tel?" · Telefone: "+esc(p.tel):""}${p.bairro?" · Bairro: "+esc(p.bairro):""}${p.cidade?" · "+esc(p.cidade)+(p.uf?"/"+esc(p.uf):""):""}<br>Somente dados administrativos. Sem prontuário, exames, diário ou relato.</span></div>
         <button type="button" class="verde" data-registrar-chegada="${esc(p.codigoPaciente)}">Registrar chegada</button>
         <button type="button" class="claro" data-conferir-ficha="${esc(p.codigoPaciente)}">Conferir na ficha</button>
@@ -1324,6 +1449,7 @@ function preencherFichaComPacienteExistente(p){
   $("secBairro").value=p.bairro||"";$("secCidade").value=p.cidade||"";$("secUf").value=p.uf||"";
   $("secProfissaoPaciente").value=p.profissaoPaciente||"";
   $("secProfissionalProcurado").value=p.profissionalProcurado||"";
+  fotoEntradaPaciente=fotoDoPaciente(p);atualizarPreviewFoto("sec",fotoEntradaPaciente,p.nome);$("secFotoStatus").textContent=fotoEntradaPaciente?"Foto atual do paciente. Tire outra foto para trocar.":"";
   $("secObservacaoAdministrativa").value="";
   $("secStatusChegada").value="aguardando";
   $("secCepStatus").textContent=p.codigoPaciente?"Paciente localizado: "+p.codigoPaciente+". Confira os dados e salve para registrar a chegada sem cadastrar de novo.":"";
@@ -1450,6 +1576,7 @@ function limparFichaEntrada(){
   ["secNome","secNasc","secTel","secAcompanhante","secEnderecoCep","secNumero","secComplemento","secBairro","secCidade","secUf","secProfissaoPaciente","secProfissionalProcurado","secObservacaoAdministrativa"].forEach(id=>$(id).value="");
   $("secStatusChegada").value="aguardando";
   pacienteExistenteSecretaria=null;
+  fotoEntradaPaciente="";atualizarPreviewFoto("sec","","");$("secFotoStatus").textContent="";
   $("secEnderecoCep").dataset.cep="";ultimoCepEntrada="";$("secCepStatus").textContent="";
 }
 $("btnLimparFichaEntrada").onclick=()=>{limparFichaEntrada();$("statusFichaEntrada").textContent="";$("secNome").focus()};
@@ -1475,7 +1602,8 @@ $("btnSalvarFichaEntrada").onclick=()=>{
     bairro:$("secBairro").value.trim(),cidade:$("secCidade").value.trim(),uf:$("secUf").value.trim().toUpperCase(),
     profissaoPaciente:$("secProfissaoPaciente").value.trim(),
     profissionalProcurado:$("secProfissionalProcurado").value.trim(),pagamento:$("secPagamento").value,convenio:$("secConvenio").value,
-    observacaoAdministrativa:$("secObservacaoAdministrativa").value.trim().slice(0,240)
+    observacaoAdministrativa:$("secObservacaoAdministrativa").value.trim().slice(0,240),
+    foto:fotoEntradaPaciente
   };
   const status=$("secStatusChegada").value;
   garantirIdentificadoresPacientes();
@@ -1633,7 +1761,7 @@ function mostrarPacientes(opcoes={}){
   const chegadasHojePorCodigo=new Map(chegadasDeHoje().map(c=>[c.codigoPaciente,c]));
   $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&(p.nome.toLowerCase().includes(busca)||String(p.codigoPaciente||"").toLowerCase().includes(busca))).map(p=>`
     <div class="paciente" tabindex="-1" data-paciente="${p.id}">
-      <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+      ${avatarPaciente(p)}
       <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · ${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.fichaEntrada?" · Ficha de entrada da secretaria":""}${chegadasHojePorCodigo.has(p.codigoPaciente)?" · Chegada hoje às "+esc(chegadasHojePorCodigo.get(p.codigoPaciente).horaChegada)+" · "+esc(STATUS_CHEGADA[chegadasHojePorCodigo.get(p.codigoPaciente).status]||""):""}</span></div>
       <button type="button">Abrir prontuário</button>
       <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
@@ -1654,19 +1782,19 @@ $("btnSalvarPaciente").onclick=async()=>{
   const nome=$("npNome").value.trim();if(!nome){alert("Informe o nome do paciente.");return}
   if(usaApi()){
     try{
-      const data=await API.createPatient({nome,nasc:$("npNasc").value});
+      const data=await API.createPatient({nome,nasc:$("npNasc").value,foto:fotoNovoPaciente});
       await carregarPacientesServidor();
       registrar("Cadastrou paciente","Novo paciente na clínica, guardado no servidor.",nome);
-      $("formNovoPaciente").classList.add("oculto");
+      $("formNovoPaciente").classList.add("oculto");fotoNovoPaciente="";atualizarPreviewFoto("np","","");
       abrirPaciente(data.patient.id);
     }catch(e){alert(e.message||"Não foi possível cadastrar no servidor.");}
     return;
   }
-  const p={id:Date.now(),nome,nasc:$("npNasc").value,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
+  const p={id:Date.now(),nome,nasc:$("npNasc").value,foto:fotoNovoPaciente,tel:"",rua:"",numero:"S/N",sangue:"",alergias:"",meds:"",
     resumoCurto:"Paciente novo, resumo ainda não preenchido.",resumoCompleto:"",circulo:[],diario:[],relatos:[],exames:[],
     problemasAtivos:["Em acompanhamento — confirmar na consulta"],pendencias:[],notasClinicas:[],rascunhoNota:{texto:"",modelo:"consulta",quando:""}};
   p.codigoPaciente=proximoCodigoPaciente();p.identificadorPaciente=p.codigoPaciente;
-  p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");abrirPaciente(p.id);
+  p.responsavel=db.medico;p.resumoVersoes=[];db.pacientes.push(p);registrar("Cadastrou paciente","Novo paciente na clínica.",p.nome);salvar();$("formNovoPaciente").classList.add("oculto");fotoNovoPaciente="";atualizarPreviewFoto("np","","");abrirPaciente(p.id);
 };
 let pacienteParaExcluir=null;
 function pedirExcluirPaciente(id){
@@ -1696,7 +1824,7 @@ function desenharExcluidos(){
   $("btnVerExcluidos").textContent=$("listaExcluidos").classList.contains("oculto")?"Ver pacientes excluídos ("+ex.length+")":"‹ Voltar para lista de pacientes (excluídos: "+ex.length+")";
   $("listaExcluidos").innerHTML=ex.length?ex.map(p=>`
     <div class="paciente" style="cursor:default;opacity:.85">
-      <div class="avatar">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+      ${avatarPaciente(p)}
       <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">Excluído em ${fmtData(p.excluido.data.slice(0,10))} · Motivo: ${esc(p.excluido.motivo)} · por ${esc(p.excluido.por||"Médico")}. Original guardado, nada apagado de verdade.</span></div>
       <button class="verde" data-restaurar-paciente="${p.id}">Restaurar</button>
     </div>`).join(""):'<p class="muted">Nenhum paciente excluído.</p>';
@@ -1814,7 +1942,7 @@ $("btnSalvarNota").onclick=()=>{
 };
 function desenharPaciente(){
   const p=garantirCamposClinicos(pacienteAtual);
-  $("pacNome").textContent=p.nome;
+  $("pacNome").textContent=p.nome;atualizarPreviewFoto("pac",fotoDoPaciente(p),p.nome);$("pacFotoStatus").textContent=fotoDoPaciente(p)?"Foto 3x4 de registro do paciente.":"Sem foto 3x4 de registro. Toque em Tirar foto para abrir a câmera.";
   $("pacMeta").textContent=[idade(p.nasc),p.nasc?"nasc. "+fmtData(p.nasc):"",p.tel].filter(Boolean).join(" · ");
   $("resumoCurto").textContent=p.resumoCurto;
   $("resumoCompleto").textContent=p.resumoCompleto;
@@ -1873,7 +2001,7 @@ function desenharFicha(){
     :seloAutoria("paciente",p.fichaAtualizadaEm||"",p.fichaAtualizadaEm?"corrigido":"assinado","Paciente");
   const enderecoCompleto=[p.rua?p.rua+(p.numero?", nº "+p.numero:", S/N"):"",p.complemento||(entrada&&entrada.complemento),p.bairro,p.cidade&&p.uf?p.cidade+"/"+p.uf:(p.cidade||p.uf),p.cep?"CEP "+p.cep:""].filter(Boolean).join(" · ")||"—";
   const chegadaHoje=chegadasDeHoje().find(c=>c.codigoPaciente===(p.codigoPaciente||(entrada&&entrada.codigoPaciente)));
-  $("fichaLeitura").innerHTML=selo+`<table>
+  $("fichaLeitura").innerHTML=selo+`<div class="foto-registro"><div class="foto-registro-preview">${fotoDoPaciente(p)?`<img src="${esc(fotoDoPaciente(p))}" alt="Foto de registro de ${esc(p.nome)}">`:"<span>Sem foto</span>"}</div><div class="foto-registro-acoes"><b>Foto 3x4 de registro</b><p class="muted" style="margin:4px 0 0">${fotoDoPaciente(p)?"Foto guardada nas informações do paciente. Para trocar, use Tirar foto ou Escolher foto no topo do prontuário.":"Ainda não há foto. Use Tirar foto ou Escolher foto no topo do prontuário."}</p></div></div><table>
    <tr><th>Nome</th><td>${esc(p.nome)}${p.codigoPaciente?" ("+esc(p.codigoPaciente)+")":""}</td><th>Telefone</th><td>${esc(p.tel||"—")}</td></tr>
    <tr><th>Data de nascimento</th><td>${p.nasc?fmtData(p.nasc):"—"}</td><th>Endereço</th><td>${esc(enderecoCompleto)}</td></tr>
    ${entrada?`<tr><th>Profissão do paciente</th><td>${esc(entrada.profissaoPaciente||p.profissaoPaciente||"—")}</td><th>Bairro</th><td>${esc(entrada.bairro||p.bairro||"—")}</td></tr>
