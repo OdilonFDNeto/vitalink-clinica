@@ -1,7 +1,7 @@
 // VitaLink Clínica — service worker SÓ do shell (tela do aplicativo).
 // Nunca guarda dado de paciente: API, login e respostas do servidor passam
 // direto pela rede, sem cache. Cache próprio, separado do portal pessoal.
-const CACHE = "vitalink-clinica-shell-v4-20261228-recuperacao";
+const CACHE = "vitalink-clinica-shell-v5-20261228-recuperacao";
 const SHELL = [
   "./",
   "index.html",
