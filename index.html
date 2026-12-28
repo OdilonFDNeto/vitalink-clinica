@@ -211,6 +211,25 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
   #telaLogin .lembrar,#telaLogin #btnEsqueciSenha{font-size:13px!important}
 }
 
+
+/* RECUPERAÇÃO DE SENHA */
+.modal-recuperacao{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,43,35,.55)}
+.modal-recuperacao.oculto{display:none!important}
+.cartao-recuperacao{width:min(100%,440px);background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.25);text-align:left}
+.cartao-recuperacao h2{margin:0 0 8px;color:#102a43;font-size:24px}
+.cartao-recuperacao p{margin:0 0 18px;color:#5d6d7a;line-height:1.45}
+.cartao-recuperacao label{display:block;margin:0 0 8px;color:#102a43;font-weight:700}
+.cartao-recuperacao input{width:100%;height:54px;padding:0 15px;border:1px solid #d9e2df;border-radius:13px;font-size:16px;color:#102a43;outline:none}
+.cartao-recuperacao input:focus{border-color:#09a96c;box-shadow:0 0 0 4px rgba(9,169,108,.13)}
+.cartao-recuperacao .acoes-recuperacao{display:flex;gap:12px;margin-top:20px}
+.cartao-recuperacao button{flex:1;height:52px;border-radius:13px;font-size:16px;font-weight:750}
+.cartao-recuperacao .principal{border:0;background:linear-gradient(135deg,#09a96c,#07875a);color:#fff}
+.cartao-recuperacao .secundario{border:1px solid #cfddd7;background:#fff;color:#20394f}
+.cartao-recuperacao button:disabled{opacity:.6}
+.msg-recuperacao{min-height:22px;margin-top:14px!important;color:#087a50!important;font-size:14px}
+.msg-recuperacao.erro{color:#b42318!important}
+@media(max-width:520px){.modal-recuperacao{align-items:flex-end;padding:12px}.cartao-recuperacao{padding:24px 20px;border-radius:22px}}
+
 </style>
 <script src="config.js"></script><script src="api.js"></script></head>
 <body>
@@ -288,7 +307,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="info-instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M12 9v6M9.8 13.2 12 15.4l2.2-2.2"/></svg><p class="muted" id="instalarTexto">Para instalar: toque em <b>Baixar aplicativo</b> e confirme a instalação quando o Android solicitar. O atalho será criado automaticamente.</p></div>
     </div>
     <div id="sessaoPreservada" class="sessao-preservada oculto"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
-    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12</span></div>
+    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.1</span></div>
   </div>
 </section>
 
@@ -1357,6 +1376,29 @@ function exportarFichaWordSecretaria(chegadaId){
 <p><b>${esc(db.clinica||"Clínica")}</b><br>Gerado em ${esc(agora())} por ${esc(secretariaAtual||"Secretaria")}.</p>
 <table>${linhas.map(([rotulo,valor])=>`<tr><th>${esc(rotulo)}</th><td>${esc(valor||"—")}</td></tr>`).join("")}</table>
 <p class="aviso"><b>Atenção:</b> este arquivo saiu da proteção do VitaLink e contém somente dados administrativos de entrada, sem prontuário, exames, diário ou relato. Guarde em local seguro.</p>
+
+<div id="modalRecuperacaoSenha" class="modal-recuperacao oculto" role="dialog" aria-modal="true" aria-labelledby="tituloRecuperacaoSenha">
+  <div class="cartao-recuperacao">
+    <div id="painelPedirRecuperacao">
+      <h2 id="tituloRecuperacaoSenha">Recuperar senha</h2>
+      <p>Digite o e-mail cadastrado. Enviaremos um link seguro para criar uma nova senha.</p>
+      <label for="emailRecuperacao">E-mail cadastrado</label>
+      <input id="emailRecuperacao" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
+      <div class="acoes-recuperacao"><button type="button" class="secundario" id="btnFecharRecuperacao">Cancelar</button><button type="button" class="principal" id="btnEnviarRecuperacao">Enviar link</button></div>
+      <p class="msg-recuperacao" id="msgRecuperacao" aria-live="polite"></p>
+    </div>
+    <div id="painelNovaSenha" class="oculto">
+      <h2>Criar nova senha</h2>
+      <p>Use pelo menos 8 caracteres, com letra e número. A senha antiga deixará de funcionar.</p>
+      <label for="novaSenhaRecuperacao">Nova senha</label>
+      <input id="novaSenhaRecuperacao" type="password" autocomplete="new-password" placeholder="Digite a nova senha">
+      <label for="confirmarNovaSenha" style="margin-top:16px">Confirmar nova senha</label>
+      <input id="confirmarNovaSenha" type="password" autocomplete="new-password" placeholder="Digite novamente">
+      <div class="acoes-recuperacao"><button type="button" class="secundario" id="btnCancelarNovaSenha">Cancelar</button><button type="button" class="principal" id="btnSalvarNovaSenha">Salvar nova senha</button></div>
+      <p class="msg-recuperacao" id="msgNovaSenha" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
 </body></html>`;
   const nomeSeguro=normalizarBuscaSecretaria(c.nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"paciente";
   const nomeArquivo="ficha-entrada-"+(c.codigoPaciente||"paciente").toLowerCase()+"-"+nomeSeguro+".doc";
@@ -1521,15 +1563,13 @@ $("btnEntrar").onclick=async()=>{
   if(perfilAtual==="secretaria"){
     if(!abaSecretariaAtiva()){selecionarPerfil("profissional");alert("A aba Secretaria está desativada pelo médico. A secretaria não entra enquanto estiver desativada.");return}
     if(!nome||!codigo){alert("Informe nome curto e código da secretaria.");return}
-    if(nome!=="Secretaria Exemplo"||codigo!=="5678"){alert("Nome ou código da secretaria não confere. Na demonstração: Secretaria Exemplo, código 5678. A senha do médico não entra como secretaria.");return}
-    if(usaApi()){try{await API.login(nome,codigo,"secretaria")}catch(e){alert(e.message||"Não foi possível entrar como secretaria no servidor.");return}}
+    if(usaApi()){try{await API.login(nome,codigo,"secretaria")}catch(e){alert(e.message||"Nome ou senha da secretaria não confere. A senha do médico não entra como secretaria.");return}}
+    else if(nome!=="Secretaria Exemplo"||codigo!=="5678"){alert("Nome ou código da secretaria não confere.");return}
     entrarSecretaria(nome);
     return;
   }
   const profissao=$("profissao").value;
   if(!nome||!profissao||!codigo){alert("Informe nome curto, profissão e código profissional.");return}
-  if(codigo==="5678"){alert("Este é o código da secretaria e não entra como profissional. A profissão só identifica, não libera acesso.");return}
-  if(nome==="Dr. Exemplo"&&codigo!=="1234"){alert("Nome ou código do médico não confere. Na demonstração: Dr. Exemplo, código 1234.");return}
   if(usaApi()){
     $("btnEntrar").disabled=true;$("btnEntrar").textContent="ENTRANDO...";
     try{
@@ -2408,9 +2448,70 @@ const PARCEIRAS=[["Fleury","São Paulo","SP"],["Dasa","São Paulo","SP"],["Herme
 function desenharParceiras(){const q=($("buscaParceira").value||"").toLowerCase(),uf=$("estadoParceira").value;$("listaParceiras").innerHTML=PARCEIRAS.filter(x=>(!uf||x[2]===uf)&&x.join(" ").toLowerCase().includes(q)).map(x=>`<li>${x[0]} — ${x[1]}/${x[2]}</li>`).join("")}
 if($("buscaParceira")){$("buscaParceira").oninput=desenharParceiras;$("estadoParceira").onchange=desenharParceiras;desenharParceiras()}
 $("secRespOutroEndereco").onchange=e=>$("secRespEndereco").classList.toggle("oculto",!e.target.checked);
-let tentativasErradas=Number(localStorage.getItem("vitalinkTentativas")||0);
-$("btnEsqueciSenha").onclick=()=>{const email=prompt("Digite seu e-mail para receber a redefinição de senha:");if(email)alert("Se o e-mail estiver cadastrado, você receberá a redefinição de senha.")};
-document.addEventListener("click",e=>{if(e.target&&e.target.id==="btnEntrar"){setTimeout(()=>{if(!$("telaLogin").classList.contains("oculto")){tentativasErradas++;localStorage.setItem("vitalinkTentativas",tentativasErradas);if(tentativasErradas>=5)alert("5 tentativas erradas. Peça a redefinição de senha pelo seu e-mail em Esqueci minha senha.")}else{tentativasErradas=0;localStorage.removeItem("vitalinkTentativas")}},800)}});
+
+let tokenRecuperacaoSenha="";
+function abrirRecuperacaoSenha(painel="pedir",mensagem=""){
+  $("modalRecuperacaoSenha").classList.remove("oculto");
+  $("painelPedirRecuperacao").classList.toggle("oculto",painel!=="pedir");
+  $("painelNovaSenha").classList.toggle("oculto",painel!=="nova");
+  if(mensagem){const el=painel==="nova"?$("msgNovaSenha"):$("msgRecuperacao");el.textContent=mensagem;el.classList.add("erro")}
+  setTimeout(()=>$(painel==="nova"?"novaSenhaRecuperacao":"emailRecuperacao").focus(),50);
+}
+function fecharRecuperacaoSenha(){
+  $("modalRecuperacaoSenha").classList.add("oculto");
+  $("novaSenhaRecuperacao").value="";$("confirmarNovaSenha").value="";
+}
+$("btnEsqueciSenha").onclick=()=>abrirRecuperacaoSenha("pedir");
+$("btnFecharRecuperacao").onclick=fecharRecuperacaoSenha;
+$("btnCancelarNovaSenha").onclick=fecharRecuperacaoSenha;
+$("modalRecuperacaoSenha").addEventListener("click",e=>{if(e.target===$("modalRecuperacaoSenha"))fecharRecuperacaoSenha()});
+$("btnEnviarRecuperacao").onclick=async()=>{
+  const email=$("emailRecuperacao").value.trim(),btn=$("btnEnviarRecuperacao"),msg=$("msgRecuperacao");
+  msg.classList.remove("erro");msg.textContent="";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Digite um e-mail válido.";msg.classList.add("erro");$("emailRecuperacao").focus();return}
+  btn.disabled=true;btn.textContent="Enviando...";
+  try{
+    const data=await API.requestPasswordReset(email);
+    msg.textContent=(data&&data.message)||"Se o e-mail estiver cadastrado, você receberá o link para criar uma nova senha.";
+    btn.textContent="Link solicitado";
+    setTimeout(()=>{btn.disabled=false;btn.textContent="Enviar link"},60000);
+  }catch(e){
+    msg.textContent=e.message||"Não foi possível solicitar a recuperação agora.";
+    msg.classList.add("erro");btn.disabled=false;btn.textContent="Enviar link";
+  }
+};
+$("emailRecuperacao").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnEnviarRecuperacao").click()});
+$("btnSalvarNovaSenha").onclick=async()=>{
+  const nova=$("novaSenhaRecuperacao").value,confirmar=$("confirmarNovaSenha").value;
+  const btn=$("btnSalvarNovaSenha"),msg=$("msgNovaSenha");
+  msg.classList.remove("erro");msg.textContent="";
+  if(nova.length<8||!/[A-Za-zÀ-ÿ]/.test(nova)||!/\d/.test(nova)){msg.textContent="A nova senha precisa ter pelo menos 8 caracteres, com letra e número.";msg.classList.add("erro");return}
+  if(nova!==confirmar){msg.textContent="As duas senhas não são iguais.";msg.classList.add("erro");return}
+  btn.disabled=true;btn.textContent="Salvando...";
+  try{
+    const data=await API.completePasswordReset(tokenRecuperacaoSenha,nova);
+    tokenRecuperacaoSenha="";fecharRecuperacaoSenha();
+    if(data&&data.nome)$("nomeCurto").value=data.nome;
+    selecionarPerfil(data&&data.papel==="secretaria"?"secretaria":"profissional");
+    $("codigo").value="";ocultarCodigo();
+    alert("Senha alterada com sucesso. Entre com a nova senha.");
+  }catch(e){
+    msg.textContent=e.message||"Não foi possível salvar a nova senha. Peça um novo link.";
+    msg.classList.add("erro");
+  }finally{btn.disabled=false;btn.textContent="Salvar nova senha"}
+};
+(function conferirLinkRecuperacao(){
+  const params=new URLSearchParams(location.hash.replace(/^#/,""));
+  const token=params.get("access_token"),tipo=params.get("type"),erro=params.get("error_description")||params.get("error");
+  if(token&&tipo==="recovery"){
+    tokenRecuperacaoSenha=token;
+    history.replaceState(null,"",location.pathname+location.search);
+    abrirRecuperacaoSenha("nova");
+  }else if(erro&&/recovery|expired|invalid/i.test(erro)){
+    history.replaceState(null,"",location.pathname+location.search);
+    abrirRecuperacaoSenha("pedir","O link expirou ou já foi usado. Peça um novo link.");
+  }
+})();
 </script>
 </body>
 </html>

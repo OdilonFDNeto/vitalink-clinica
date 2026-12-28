@@ -36,6 +36,8 @@ window.VitaLinkClinicaAPI = (() => {
       localStorage.setItem("vitalink-clinica-token", data.token);
       return data;
     },
+    requestPasswordReset: (email) => call("/password-reset/request", { method: "POST", body: JSON.stringify({ email: String(email || "").trim() }) }),
+    completePasswordReset: (accessToken, novaSenha) => call("/password-reset/complete", { method: "POST", body: JSON.stringify({ accessToken, novaSenha }) }),
     logout: () => localStorage.removeItem("vitalink-clinica-token"),
     patients: () => call("/patients"),
     createPatient: (p) => call("/patients", { method: "POST", body: JSON.stringify({ nome: p.nome, nascimento: p.nascimento || p.nasc || null, telefone: p.telefone || p.tel || null, rua: p.rua || null, numero: p.numero || null }) }),
