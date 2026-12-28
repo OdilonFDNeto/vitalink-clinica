@@ -317,7 +317,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="info-instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M12 9v6M9.8 13.2 12 15.4l2.2-2.2"/></svg><p class="muted" id="instalarTexto">Para instalar: toque em <b>Baixar aplicativo</b> e confirme a instalação quando o Android solicitar. O atalho será criado automaticamente.</p></div>
     </div>
     <div id="sessaoPreservada" class="sessao-preservada oculto"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
-    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.5</span></div>
+    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.6</span></div>
   </div>
 </section>
 
@@ -1115,7 +1115,13 @@ function ligarControlesFoto(prefixo,aoEscolher,aoRemover){
   galeria.onchange=()=>escolher(galeria);
   const remover=$(prefixo+"BtnRemoverFoto");
   if(remover)remover.onclick=async()=>{
-    if(!confirm("Remover a foto de registro deste paciente?"))return;
+    if(remover.dataset.confirmando!=="1"){
+      remover.dataset.confirmando="1";remover.textContent="Confirmar remoção";
+      if(status)status.textContent="Toque em Confirmar remoção para apagar a foto 3x4.";
+      setTimeout(()=>{if(remover.dataset.confirmando==="1"){remover.dataset.confirmando="";remover.textContent="Remover foto"}},6000);
+      return;
+    }
+    remover.dataset.confirmando="";remover.textContent="Remover foto";
     try{await aoRemover();if(status)status.textContent="Foto removida."}
     catch(e){if(status)status.textContent=e.message||"Não foi possível remover a foto."}
   };
