@@ -143,73 +143,73 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}
 td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
 .campo-codigo{max-width:260px;display:inline-block;vertical-align:middle} #btnEntrar{width:auto;height:29px;font-size:.78rem;display:inline-block;vertical-align:middle;margin-left:8px;padding:0 11px}#btnInstalarApp,#btnCompartilharWhats,#btnCopiarLink{display:inline-block;width:auto;height:29px;font-size:.78rem;padding:0 11px;margin:2px}#btnEsqueciSenha,#btnQrLogin{display:inline-block;width:auto;height:29px;font-size:.78rem;padding:0 11px;margin:2px}#btnEsqueciSenha{position:relative;left:calc(260px + 8px);top:4px;display:block}#btnInstalarApp,#btnCompartilharWhats,#btnCopiarLink{height:29px;font-size:.78rem;padding:0 11px}#btnQrLogin,#ouQrLogin{display:none!important}#btnEsqueciSenha{display:inline-block!important;position:static!important;margin-left:12px!important;vertical-align:middle}#btnInstalarApp,#btnCompartilharWhats,#btnCopiarLink{margin-left:0!important;margin-right:4px!important;float:left}#btnInstalarApp,#btnCompartilharWhats,#btnCopiarLink{vertical-align:middle!important}.campo-codigo{display:flex!important;max-width:none!important;gap:8px;align-items:center}.campo-codigo input{flex:0 0 260px}#btnEntrar{flex:0 0 auto}#btnCompartilharWhats{display:none!important}.campo-codigo{position:relative!important}.campo-codigo .olhinho{position:absolute!important;left:228px!important;top:50%;transform:translateY(-50%)}#btnEsqueciSenha{display:block!important;margin:4px 0 0 268px!important;max-width:calc(100% - 268px)}#btnCopiarLink{display:none!important}#btnEsqueciSenha{display:inline-block!important;margin:0 0 0 12px!important;vertical-align:middle;float:right}#btnEsqueciSenha{display:block!important;float:none!important;margin:4px 0 0 268px!important}#btnEntrar{position:absolute;left:268px;top:0;height:100%}#btnEsqueciSenha{margin:4px 0 0 268px!important;width:calc(100% - 268px);white-space:nowrap}#btnInstalarApp{float:none!important;display:block;margin:0 auto!important}#instalarTexto{clear:both;text-align:left}.campo-codigo input{flex-basis:200px!important}.campo-codigo .olhinho{left:168px!important}#btnEntrar{left:208px!important}#btnEsqueciSenha{display:inline-block!important;margin:0!important;float:right;width:auto}#btnEsqueciSenha{margin-left:8px!important;float:none!important}#btnEsqueciSenha{margin-left:0!important;transform:translateX(-40px)}#btnEsqueciSenha{transform:none!important;margin:-28px 0 0 220px!important;display:block!important}#btnEntrar{left:auto!important;right:0}#btnEsqueciSenha{margin-left:auto!important;margin-right:0}#btnEsqueciSenha{width:auto!important;white-space:nowrap;padding:0 11px!important}#btnEsqueciSenha{box-sizing:border-box;max-width:100%}#textoDemoAcesso{display:none!important}@media(max-width:600px){#btnEsqueciSenha{margin:-28px 0 0 auto!important;display:block!important;width:auto!important}.lembrar{font-size:.85rem}}#btnEsqueciSenha{font-size:.7rem!important;padding:0 8px!important}
 /* ENTRADA — interface conforme a imagem aprovada em 28/12/2026 */
-#telaLogin{min-height:100svh;display:flex;align-items:flex-start;justify-content:center;padding:22px;background:radial-gradient(circle at 8% 0,rgba(11,182,115,.14),transparent 34%),radial-gradient(circle at 96% 92%,rgba(11,182,115,.12),transparent 36%),linear-gradient(180deg,#f4faf7,#eef7f3)}
-#telaLogin .login{position:relative;width:min(100%,560px);max-width:560px;margin:0 auto;padding:26px 36px 24px;background:linear-gradient(180deg,#fff 0,#fcfefd 68%,#f3faf6 100%);border:1px solid #dcebe4;border-radius:30px;box-shadow:0 20px 55px rgba(8,61,49,.11);text-align:center;overflow:hidden}
+#telaLogin{min-height:100svh;display:flex;align-items:flex-start;justify-content:center;padding:14px;background:radial-gradient(circle at 8% 0,rgba(11,182,115,.14),transparent 34%),radial-gradient(circle at 96% 92%,rgba(11,182,115,.12),transparent 36%),linear-gradient(180deg,#f4faf7,#eef7f3)}
+#telaLogin .login{position:relative;width:min(100%,480px);max-width:480px;margin:0 auto;padding:18px 24px 16px;background:linear-gradient(180deg,#fff 0,#fcfefd 68%,#f3faf6 100%);border:1px solid #dcebe4;border-radius:22px;box-shadow:0 14px 38px rgba(8,61,49,.11);text-align:center;overflow:hidden}
 #telaLogin .login:before,#telaLogin .login:after{content:"";position:absolute;border:2px solid rgba(11,182,115,.13);border-radius:50%;pointer-events:none}
 #telaLogin .login:before{width:620px;height:330px;left:-70px;top:-210px}
 #telaLogin .login:after{width:650px;height:350px;right:-150px;bottom:-255px}
 #telaLogin .login>*{position:relative;z-index:1}
-#telaLogin .marca-entrada{margin:0 auto 8px}
-#telaLogin .marca-entrada img{display:block;width:min(390px,90%);height:auto;margin:0 auto;object-fit:contain}
-#telaLogin h1{margin:12px 0 7px;color:#102a43;font-size:30px;line-height:1.18;letter-spacing:-.02em}
-#telaLogin .subtitulo-entrada{margin:0;color:#5d6d7a;font-size:16px;line-height:1.4}
-#telaLogin .abas-login{display:grid;grid-template-columns:1.28fr .88fr;gap:0;margin:26px 0 28px;padding:3px;background:#fff;border:1px solid #dfe9e5;border-radius:16px;box-shadow:0 7px 22px rgba(16,42,67,.06)}
-#telaLogin .abas-login button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;height:58px;padding:0 12px;border:0;border-radius:13px;background:transparent;color:#20394f;font-size:16px;font-weight:650;white-space:nowrap}
-#telaLogin .abas-login button svg{width:27px;height:27px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#telaLogin .marca-entrada{margin:0 auto 4px}
+#telaLogin .marca-entrada img{display:block;width:min(300px,86%);height:auto;margin:0 auto;object-fit:contain}
+#telaLogin h1{margin:8px 0 4px;color:#102a43;font-size:23px;line-height:1.18;letter-spacing:-.02em}
+#telaLogin .subtitulo-entrada{margin:0;color:#5d6d7a;font-size:13.5px;line-height:1.35}
+#telaLogin .abas-login{display:grid;grid-template-columns:1.28fr .88fr;gap:0;margin:16px 0 16px;padding:3px;background:#fff;border:1px solid #dfe9e5;border-radius:16px;box-shadow:0 7px 22px rgba(16,42,67,.06)}
+#telaLogin .abas-login button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:44px;padding:0 9px;border:0;border-radius:11px;background:transparent;color:#20394f;font-size:13.5px;font-weight:650;white-space:nowrap}
+#telaLogin .abas-login button svg{width:21px;height:21px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #telaLogin .abas-login button.ativo{background:linear-gradient(135deg,#09a96c,#07875a);color:#fff;box-shadow:0 8px 18px rgba(7,135,90,.22)}
-#telaLogin .campo{text-align:left;margin:0 0 20px}
-#telaLogin .campo>label{margin:0 0 9px;color:#102a43;font-size:17px;font-weight:700}
+#telaLogin .campo{text-align:left;margin:0 0 12px}
+#telaLogin .campo>label{margin:0 0 5px;color:#102a43;font-size:14px;font-weight:700}
 #telaLogin .campo-icone{position:relative}
-#telaLogin .campo-icone>svg{position:absolute;left:16px;top:50%;width:24px;height:24px;transform:translateY(-50%);color:#71808a;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:2}
-#telaLogin .campo-icone input,#telaLogin .campo-icone select{width:100%;height:58px;padding:0 48px 0 52px;border:1px solid #d9e2df;border-radius:14px;background:#fff;color:#102a43;font-size:16px;outline:none;box-shadow:0 2px 8px rgba(16,42,67,.025)}
+#telaLogin .campo-icone>svg{position:absolute;left:12px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#71808a;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:2}
+#telaLogin .campo-icone input,#telaLogin .campo-icone select{width:100%;height:44px;padding:0 38px 0 42px;border:1px solid #d9e2df;border-radius:11px;background:#fff;color:#102a43;font-size:14px;outline:none;box-shadow:0 2px 8px rgba(16,42,67,.025)}
 #telaLogin .campo-icone input::placeholder{color:#7b8791;opacity:1}
 #telaLogin .campo-icone select{appearance:none;-webkit-appearance:none;color:#5d6d7a}
 #telaLogin .campo-icone select:valid{color:#102a43}
 #telaLogin .campo-icone input:focus,#telaLogin .campo-icone select:focus{border-color:#09a96c;box-shadow:0 0 0 4px rgba(9,169,108,.13)}
-#telaLogin .seta-select{position:absolute;right:18px;top:50%;transform:translateY(-54%);color:#52616b;font-size:24px;line-height:1;pointer-events:none}
-#telaLogin .campo-codigo{display:flex!important;gap:14px;align-items:stretch;max-width:none!important;position:static!important}
+#telaLogin .seta-select{position:absolute;right:14px;top:50%;transform:translateY(-54%);color:#52616b;font-size:19px;line-height:1;pointer-events:none}
+#telaLogin .campo-codigo{display:flex!important;gap:10px;align-items:stretch;max-width:none!important;position:static!important}
 #telaLogin .codigo-wrap{position:relative;flex:1 1 auto;min-width:0}
-#telaLogin .codigo-wrap>svg{position:absolute;left:16px;top:50%;width:23px;height:23px;transform:translateY(-50%);color:#07945f;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:2}
-#telaLogin .campo-codigo input{flex:none!important;width:100%;height:58px;padding:0 52px;border:1px solid #d9e2df;border-radius:14px;background:#fff;color:#102a43;font-size:16px;outline:none}
+#telaLogin .codigo-wrap>svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#07945f;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:2}
+#telaLogin .campo-codigo input{flex:none!important;width:100%;height:44px;padding:0 42px;border:1px solid #d9e2df;border-radius:11px;background:#fff;color:#102a43;font-size:14px;outline:none}
 #telaLogin .campo-codigo input::placeholder{color:#7b8791;opacity:1}
 #telaLogin .campo-codigo input:focus{border-color:#09a96c;box-shadow:0 0 0 4px rgba(9,169,108,.13)}
-#telaLogin .campo-codigo .olhinho{position:absolute!important;left:auto!important;right:7px!important;top:50%!important;width:42px;height:48px;padding:0;transform:translateY(-50%)!important;border:0;background:transparent;color:#52616b;display:flex;align-items:center;justify-content:center}
-#telaLogin #btnEntrar{position:static!important;flex:0 0 150px;width:150px;height:58px;margin:0;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#09a96c,#07875a);color:#fff;font-size:17px;font-weight:800;letter-spacing:.025em;box-shadow:0 9px 20px rgba(7,135,90,.22)}
-#telaLogin .linha-lembrar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0 24px}
-#telaLogin .lembrar{display:flex;align-items:center;gap:10px;margin:0;color:#243746;font-size:16px;font-weight:550;text-align:left;cursor:pointer}
-#telaLogin .lembrar input{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex:0 0 24px;margin:0;border:1.5px solid #b9c9c2;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer}
+#telaLogin .campo-codigo .olhinho{position:absolute!important;left:auto!important;right:5px!important;top:50%!important;width:34px;height:38px;padding:0;transform:translateY(-50%)!important;border:0;background:transparent;color:#52616b;display:flex;align-items:center;justify-content:center}
+#telaLogin #btnEntrar{position:static!important;flex:0 0 112px;width:112px;height:44px;margin:0;padding:0 12px;border:0;border-radius:11px;background:linear-gradient(135deg,#09a96c,#07875a);color:#fff;font-size:14px;font-weight:800;letter-spacing:.025em;box-shadow:0 9px 20px rgba(7,135,90,.22)}
+#telaLogin .linha-lembrar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 14px}
+#telaLogin .lembrar{display:flex;align-items:center;gap:8px;margin:0;color:#243746;font-size:13.5px;font-weight:550;text-align:left;cursor:pointer}
+#telaLogin .lembrar input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:0 0 19px;margin:0;border:1.5px solid #b9c9c2;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer}
 #telaLogin .lembrar input:checked{background:#07945f;border-color:#07945f}
 #telaLogin .lembrar input:checked:after{content:"";width:12px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
-#telaLogin #btnEsqueciSenha{display:inline-block!important;float:none!important;width:auto!important;height:auto;margin:0!important;padding:5px 0!important;transform:none!important;border:0;background:transparent;color:#07945f;font-size:16px!important;font-weight:650;white-space:nowrap}
+#telaLogin #btnEsqueciSenha{display:inline-block!important;float:none!important;width:auto!important;height:auto;margin:0!important;padding:5px 0!important;transform:none!important;border:0;background:transparent;color:#07945f;font-size:13.5px!important;font-weight:650;white-space:nowrap}
 #telaLogin #instalarApp{margin:0!important;padding:0!important;border:0!important}
-#telaLogin #btnInstalarApp{float:none!important;display:flex!important;align-items:center;justify-content:center;gap:14px;width:100%;height:64px;margin:0!important;padding:0 20px;border:0;border-radius:16px;background:linear-gradient(90deg,#07945f,#0bb673);color:#fff;font-size:20px;font-weight:750;box-shadow:0 12px 24px rgba(7,148,95,.23)}
-#telaLogin #btnInstalarApp svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#telaLogin .info-instalar{display:flex;gap:15px;align-items:flex-start;margin-top:18px;padding:16px 18px;background:#f0faf5;border:1px solid #d9eee3;border-radius:14px;text-align:left;color:#314653}
-#telaLogin .info-instalar>svg{width:31px;height:31px;flex:0 0 auto;color:#07945f;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#telaLogin #instalarTexto{margin:0!important;color:#314653;font-size:15px;line-height:1.48;text-align:left}
+#telaLogin #btnInstalarApp{float:none!important;display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;margin:0!important;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(90deg,#07945f,#0bb673);color:#fff;font-size:16px;font-weight:750;box-shadow:0 12px 24px rgba(7,148,95,.23)}
+#telaLogin #btnInstalarApp svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#telaLogin .info-instalar{display:flex;gap:11px;align-items:flex-start;margin-top:12px;padding:11px 13px;background:#f0faf5;border:1px solid #d9eee3;border-radius:11px;text-align:left;color:#314653}
+#telaLogin .info-instalar>svg{width:23px;height:23px;flex:0 0 auto;color:#07945f;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#telaLogin #instalarTexto{margin:0!important;color:#314653;font-size:13px;line-height:1.4;text-align:left}
 #telaLogin .sessao-preservada{margin-top:16px;padding:14px;background:#fff;border:1px solid #d9eee3;border-radius:14px}
 #telaLogin .sessao-preservada p{margin:0 0 10px}
 #telaLogin .sessao-preservada button{height:42px;border-radius:11px}
-#telaLogin .rodape-entrada{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid #e3eee9;color:#687983;font-size:14px}
+#telaLogin .rodape-entrada{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid #e3eee9;color:#687983;font-size:12px}
 #telaLogin .rodape-entrada svg{width:34px;height:18px;color:#07945f;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #telaLogin .versao-entrada{color:#91a39a;font-size:11px}
 #telaLogin #compartilharDemo,#telaLogin #ouQrLogin,#telaLogin #btnQrLogin,#telaLogin #textoDemoAcesso{display:none!important}
 @media(max-width:600px){
   #telaLogin{padding:0;background:#fff}
-  #telaLogin .login{min-height:100svh;padding:22px 22px 20px;border:0;border-radius:0;box-shadow:none}
-  #telaLogin .marca-entrada img{width:min(340px,92%)}
-  #telaLogin h1{font-size:25px}
-  #telaLogin .subtitulo-entrada{font-size:15px}
-  #telaLogin .abas-login{grid-template-columns:1.3fr .86fr;margin:23px 0 25px}
-  #telaLogin .abas-login button{height:56px;padding:0 7px;font-size:14px;gap:7px}
-  #telaLogin .abas-login button svg{width:23px;height:23px}
-  #telaLogin .campo{margin-bottom:18px}
-  #telaLogin .campo>label{font-size:16px}
-  #telaLogin .campo-icone input,#telaLogin .campo-icone select,#telaLogin .campo-codigo input{height:56px;font-size:15px}
-  #telaLogin #btnEntrar{flex-basis:118px;width:118px;height:56px;font-size:16px}
-  #telaLogin .lembrar,#telaLogin #btnEsqueciSenha{font-size:14px!important}
-  #telaLogin #btnInstalarApp{height:60px;font-size:18px}
-  #telaLogin #instalarTexto{font-size:14px}
+  #telaLogin .login{min-height:100svh;padding:14px 16px 14px;border:0;border-radius:0;box-shadow:none}
+  #telaLogin .marca-entrada img{width:min(260px,88%)}
+  #telaLogin h1{font-size:20px}
+  #telaLogin .subtitulo-entrada{font-size:13px}
+  #telaLogin .abas-login{grid-template-columns:1.3fr .86fr;margin:14px 0 14px}
+  #telaLogin .abas-login button{height:42px;padding:0 6px;font-size:12.5px;gap:6px}
+  #telaLogin .abas-login button svg{width:19px;height:19px}
+  #telaLogin .campo{margin-bottom:11px}
+  #telaLogin .campo>label{font-size:13.5px}
+  #telaLogin .campo-icone input,#telaLogin .campo-icone select,#telaLogin .campo-codigo input{height:42px;font-size:13.5px}
+  #telaLogin #btnEntrar{flex-basis:96px;width:96px;height:42px;font-size:13.5px}
+  #telaLogin .lembrar,#telaLogin #btnEsqueciSenha{font-size:12.5px!important}
+  #telaLogin #btnInstalarApp{height:46px;font-size:15px}
+  #telaLogin #instalarTexto{font-size:12.5px}
 }
 @media(max-width:380px){
   #telaLogin .login{padding-left:18px;padding-right:18px}
@@ -317,7 +317,7 @@ td,th{border-bottom:1px solid var(--borda);padding:7px;text-align:left;vertical-
       <div class="info-instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5h3M12 9v6M9.8 13.2 12 15.4l2.2-2.2"/></svg><p class="muted" id="instalarTexto">Para instalar: toque em <b>Baixar aplicativo</b> e confirme a instalação quando o Android solicitar. O atalho será criado automaticamente.</p></div>
     </div>
     <div id="sessaoPreservada" class="sessao-preservada oculto"><p class="muted">Sessão preservada neste aparelho. Voltar à tela inicial não apaga a sessão; só SAIR encerra.</p><button type="button" class="claro" id="btnContinuarSessao">‹ Voltar para lista de pacientes</button></div>
-    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v28.12.6</span></div>
+    <div class="rodape-entrada"><span>VitaLink Clínica</span><span aria-hidden="true">•</span><span>Uso profissional</span><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h8l3-6 5 12 4-8 2 2h12"/></svg><span class="versao-entrada">v29.12.1</span></div>
   </div>
 </section>
 
