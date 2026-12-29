@@ -1029,7 +1029,7 @@ function pacienteDoServidor(sp){
   const achado=db.pacientes.find(x=>nomeBase(x.nome)===nomeBase(sp.nome));
   const local=achado||conteudoDemonstracao(sp.nome);
   return garantirCamposClinicos({...local,id:sp.id,serverId:sp.id,nome:sp.nome,nasc:sp.nascimento||local.nasc||"",tel:sp.telefone||local.tel||"",
-    rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",foto:sp.foto_registro||local.foto||"",
+    rua:sp.rua||local.rua||"",numero:sp.numero||local.numero||"S/N",complemento:sp.complemento||local.complemento||"",bairro:sp.bairro||local.bairro||"",cidade:sp.cidade||local.cidade||"",uf:sp.uf||local.uf||"",cep:sp.cep||local.cep||"",foto:sp.foto_registro||local.foto||"",
     sangue:local.sangue||"Não informado",alergias:local.alergias||"Nenhuma conhecida",meds:local.meds||"Nenhum informado",
     resumoCurto:sp.resumo_curto||local.resumoCurto||"Resumo ainda não preenchido.",
     resumoCompleto:sp.resumo_completo||local.resumoCompleto||"",
@@ -1785,7 +1785,7 @@ function mostrarPacientes(opcoes={}){
   $("listaPacientes").innerHTML=db.pacientes.filter(p=>!p.excluido&&(p.nome.toLowerCase().includes(busca)||String(p.codigoPaciente||"").toLowerCase().includes(busca))).map(p=>`
     <div class="paciente" tabindex="-1" data-paciente="${p.id}">
       ${avatarPaciente(p)}
-      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · ${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.fichaEntrada?" · Ficha de entrada da secretaria":""}${chegadasHojePorCodigo.has(p.codigoPaciente)?" · Chegada hoje às "+esc(chegadasHojePorCodigo.get(p.codigoPaciente).horaChegada)+" · "+esc(STATUS_CHEGADA[chegadasHojePorCodigo.get(p.codigoPaciente).status]||""):""}</span></div>
+      <div style="flex:1"><b>${esc(p.nome)}</b><br><span class="muted">${esc(p.codigoPaciente||"")} · ${idade(p.nasc)} · ${p.exames.length} pasta(s) de exame · ${p.circulo.length} médico(s) no círculo${p.rua?`<br>${esc(p.rua)}${p.numero?", nº "+esc(p.numero):""}${p.bairro?" · "+esc(p.bairro):""}`:""}${p.fichaEntrada?" · Ficha de entrada da secretaria":""}${chegadasHojePorCodigo.has(p.codigoPaciente)?" · Chegada hoje às "+esc(chegadasHojePorCodigo.get(p.codigoPaciente).horaChegada)+" · "+esc(STATUS_CHEGADA[chegadasHojePorCodigo.get(p.codigoPaciente).status]||""):""}</span></div>
       <button type="button">Abrir prontuário</button>
       <button type="button" class="excluir" data-excluir-paciente="${p.id}">Excluir</button>
     </div>`).join("")||'<p class="muted">Nenhum paciente encontrado.</p>';
